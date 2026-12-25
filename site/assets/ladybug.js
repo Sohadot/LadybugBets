@@ -258,3 +258,45 @@ export function renderKnowledge(composition, title) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 530" role="img" aria-label="${escapeXml(title)}">${limbs()}` +
     `<ellipse cx="0" cy="30" rx="62" ry="140" fill="${navy}"/>${wing(-1, known)}${wing(1, next)}${head()}${label(-108, 'Composition')}${label(108, 'Next draw')}</svg>`;
 }
+
+// Five people's stated beliefs on an open scale, 0% at one end and 100% at the other.
+// Position on the scale encodes the belief. A spot's place on the ladybug, and its
+// size, carry no meaning: the line joins each spot to its place on the scale.
+const BELIEF_SPOTS = [[-72, 96], [-108, 24], [-66, -56], [106, 10], [76, 88]];
+const onScale = (p) => (p - 0.5) * 0.75; // three quarters of a turn, open at the bottom
+
+/** beliefs: five probabilities in ascending order; marks: { middle, price, average }. */
+export function renderBeliefs(beliefs, marks, title) {
+  const { navy } = COLORS;
+  const percent = (p) => `${Math.round(p * 100)}%`;
+  const text = (x, y, words, weight = 500) =>
+    `<text x="${n(x)}" y="${n(y)}" text-anchor="middle" fill="${navy}" font-family="'Hanken Grotesk', sans-serif" font-size="26" font-weight="${weight}">${words}</text>`;
+  const mark = (p, from, to, width) => {
+    const [x1, y1] = at(onScale(p), from);
+    const [x2, y2] = at(onScale(p), to);
+    return `<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" stroke="${navy}" stroke-width="${width}"/>`;
+  };
+  let scale = `<path d="${arc(onScale(0), onScale(1), RING)}" fill="none" stroke="${navy}" stroke-width="5"/>`;
+  for (let i = 0; i <= 10; i += 1) scale += mark(i / 10, RING - 14, RING, 2);
+  [0, 1].forEach((p) => {
+    const [x, y] = at(onScale(p), RING + 26);
+    scale += mark(p, RING - 20, RING + 8, 5) + text(x, y + 22, percent(p));
+  });
+  let spots = '';
+  beliefs.forEach((p, i) => {
+    const [x, y] = BELIEF_SPOTS[i];
+    const [u, v] = at(onScale(p), RING);
+    spots += `<path d="M${x} ${y}L${n(u)} ${n(v)}" stroke="${navy}" stroke-width="2.5"/>` +
+      `<circle cx="${x}" cy="${y}" r="26" fill="${navy}"/><circle cx="${n(u)}" cy="${n(v)}" r="8" fill="${navy}"/>`;
+    if (p === marks.middle) return;
+    const [lx, ly] = at(onScale(p), RING + 40);
+    spots += text(lx, ly + 9, percent(p));
+  });
+  const named = [['Middle belief', marks.middle, 30, 3], ['Toy price', marks.price, 52, 7], ['Average', marks.average, 30, 3]];
+  const labels = named.map(([name, p, length, width], i) => {
+    const [x, y] = at(onScale(p), RING + length);
+    const shift = [-22, -20, 34][i];
+    return mark(p, RING, RING + length, width) + text(x + shift, y - 40, name, 700) + text(x + shift, y - 11, percent(p), i === 1 ? 700 : 500);
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-335 -385 670 620" role="img" aria-label="${escapeXml(title)}">${scale}${shell()}${head()}${spots}${labels}</svg>`;
+}

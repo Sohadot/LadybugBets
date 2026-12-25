@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bookSum, impliedProbability, normalizePower, normalizeProportional } from '../../site/assets/odds.js';
-import { renderKnowledge, renderLadybug, renderTally } from '../../site/assets/ladybug.js';
+import { renderBeliefs, renderKnowledge, renderLadybug, renderTally } from '../../site/assets/ladybug.js';
 
 const read = (name) => readFileSync(new URL(`../../site/learn/${name}/index.html`, import.meta.url), 'utf8');
 const plain = (html) => html.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
@@ -11,6 +11,7 @@ const page = read('more-than-100-percent');
 const text = plain(page);
 const calibration = read('one-outcome-and-calibration');
 const knowing = read('aleatory-vs-epistemic-uncertainty');
+const poll = read('price-is-not-a-poll');
 const percent = (p) => `${(p * 100).toFixed(2)}%`;
 const implied = (...prices) => prices.map(impliedProbability);
 
@@ -109,6 +110,46 @@ test('the three knowledge panels are current and carry no numbers', () => {
   assert.match(plain(knowing), /it does not mean a failed outcome/);
 });
 
+// The toy market: a "yes" buyer gets budget / p contracts, a "no" buyer budget / (1 - p).
+function clearingPrices(beliefs, budgets) {
+  const prices = [];
+  for (let i = 1; i < 1000; i += 1) {
+    const p = i / 1000;
+    if (beliefs.includes(p)) continue;
+    let yes = 0;
+    let no = 0;
+    beliefs.forEach((belief, j) => { if (belief > p) yes += budgets[j] / p; else no += budgets[j] / (1 - p); });
+    if (Math.abs(yes - no) < 1e-9) prices.push(p);
+  }
+  return prices;
+}
+const toyMarket = (beliefs, budgets = [1, 1, 1, 1, 1]) => ({
+  beliefs,
+  average: beliefs.reduce((a, b) => a + b, 0) / beliefs.length,
+  middle: [...beliefs].sort((a, b) => a - b)[2],
+  poll: beliefs.filter((belief) => belief > 0.5).length / beliefs.length,
+  prices: clearingPrices(beliefs, budgets),
+});
+
+test('the toy market table matches the calculation', () => {
+  const whole = (p) => `${Math.round(p * 100)}%`;
+  const versions = [toyMarket([0.1, 0.2, 0.3, 0.8, 0.9]), toyMarket([0.1, 0.2, 0.35, 0.8, 0.9]),
+    toyMarket([0.1, 0.2, 0.3, 0.8, 0.9], [1, 1, 1, 1, 2])];
+  versions.forEach(({ prices }) => assert.equal(prices.length, 1));
+  const rows = [...poll.matchAll(/<tr><th scope="row">.*?<\/th>(.*?)<\/tr>/g)]
+    .map((row) => [...row[1].matchAll(/>([^<]+)<\/td>/g)].map((cell) => cell[1]));
+  assert.deepEqual(rows, versions.map(({ beliefs, average, middle, poll: yes, prices }) =>
+    [beliefs.map((b) => Math.round(b * 100)).join(', '), whole(average), whole(middle), whole(yes), whole(prices[0])]));
+});
+
+test('the belief drawing is current and matches the baseline', () => {
+  const [svg] = poll.match(/<svg.*?<\/svg>/s);
+  const { beliefs, average, middle, prices } = toyMarket([0.1, 0.2, 0.3, 0.8, 0.9]);
+  assert.equal(svg, renderBeliefs(beliefs, { middle, price: prices[0], average: Number(average.toFixed(2)) }, svg.match(/aria-label="([^"]+)"/)[1]));
+  const labels = [...svg.matchAll(/<text[^>]*>([^<]+)</g)].map((label) => label[1]);
+  assert.deepEqual(labels, ['0%', '100%', '10%', '20%', '80%', '90%', 'Middle belief', '30%', 'Toy price', '40%', 'Average', '46%']);
+});
+
 test('no drafting notes reached the public copy', () => {
-  for (const copy of [text, plain(calibration), plain(knowing)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
+  for (const copy of [text, plain(calibration), plain(knowing), plain(poll)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
 });
