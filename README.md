@@ -31,14 +31,15 @@ regulatory status.
 ## Current project status
 
 **Pre-MVP / governed-contract stage.** This repository contains public
-foundational documentation and a vendor-neutral governance contract for source
-observations. No application code, database, data vendor, odds API, ingestion
-pipeline, or user-facing product has been built. It is **not** a live platform,
-a live odds product, or a production data system.
+foundational documentation, a vendor-neutral governance contract for source
+observations, and a static website with a self-contained Probability Lab
+([`site/`](site/)). No database, data vendor, odds API, or ingestion pipeline has
+been built. It is **not** a live odds product or a production data system.
 
 ## Initial product surfaces (planned)
 
-These are planned surfaces, not shipped features:
+Probability Lab is implemented in [`site/probability/`](site/probability/). SpotBoard
+and Market Movement are planned surfaces, not shipped features:
 
 - **SpotBoard** — inspect comparable market prices and their implied
   probability context.
@@ -83,6 +84,23 @@ selected or built.
 - Reusable deterministic validator [`governance/validate_observation.py`](governance/validate_observation.py) — the repository-local semantic gate (standard library only; no APIs, database, identity generation, or publication). Enforcement layers are documented in [docs/OBSERVATION_CONTRACT.md](docs/OBSERVATION_CONTRACT.md#enforcement-layers-schema-vs-validator).
 - Synthetic contract fixtures under [`fixtures/observation-contract/`](fixtures/observation-contract/), validated by [`tests/test_contract_fixtures.py`](tests/test_contract_fixtures.py) and [`tests/test_admission_validator.py`](tests/test_admission_validator.py) (fixture consistency, schema/validator vocabulary-drift checks, and negative/mutation tests)
 
+## Website
+
+`site/` is plain HTML, CSS and JavaScript with no build step, no dependencies and
+no third-party requests. The Lab calculates in the browser from prices the user
+types; it stores nothing and sends nothing. Its results are calculations under
+[docs/METHODOLOGY.md](docs/METHODOLOGY.md), not governed market observations.
+
+```
+python3 -m http.server --directory site              # preview
+python3 -m unittest discover -s tests -p "test_*.py"  # contracts and site
+node --test tests/site/odds.test.mjs                  # Lab arithmetic and drawing
+```
+
+Publication is a manual workflow
+([`publish-site.yml`](.github/workflows/publish-site.yml)); merging does not
+publish.
+
 ## Legal and responsible-use posture
 
 This repository does not constitute a sportsbook or wagering service. Ladybug
@@ -96,6 +114,7 @@ regulated commercial functionality is introduced. See
 ## Development status
 
 Pre-MVP / governed-contract stage. The repository holds governance documents,
-vendor-neutral machine-readable contracts, synthetic fixtures, and a
-standard-library contract-validation test suite. It describes current intent and
-governed foundations, not a built or operational product.
+vendor-neutral machine-readable contracts, synthetic fixtures, a
+standard-library validation test suite, and the static website. Apart from the
+Probability Lab, it describes current intent and governed foundations, not an
+operational product.

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Probability Lab: odds converter and margin calculator | LadybugBets</title>
+<meta name="description" content="Convert decimal, fractional and American odds, see implied and break-even probability, and measure overround. Free, private, and nothing leaves your browser.">
+<link rel="canonical" href="https://ladybugbets.com/probability/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#142E50">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LadybugBets">
+<meta property="og:title" content="Probability Lab: odds converter and margin calculator | LadybugBets">
+<meta property="og:description" content="Convert decimal, fractional and American odds, see implied and break-even probability, and measure overround. Free, private, and nothing leaves your browser.">
+<meta property="og:url" content="https://ladybugbets.com/probability/">
+<meta property="og:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A geometric ladybug whose three spots carry the probabilities 47.6%, 29.4% and 27.8%, beside the words LadybugBets.com, Spot the Edge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Probability Lab: odds converter and margin calculator | LadybugBets">
+<meta name="twitter:description" content="Convert decimal, fractional and American odds, see implied and break-even probability, and measure overround. Free, private, and nothing leaves your browser.">
+<meta name="twitter:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta name="twitter:image:alt" content="A geometric ladybug whose three spots carry the probabilities 47.6%, 29.4% and 27.8%, beside the words LadybugBets.com, Spot the Edge.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LadybugBets Probability Lab","url":"https://ladybugbets.com/probability/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="module" src="../assets/lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="../"><img src="../assets/brand/favicon.svg" alt="" width="36" height="36">LadybugBets</a>
+<nav aria-label="Main">
+<a href="../#spot">The Spot</a>
+<a href="./" aria-current="page">Probability Lab</a>
+<a href="../#limits">Limits</a>
+</nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="lab-title">
+<h1>Probability Lab</h1>
+<p>Enter the prices of one market. The ladybug shows what they imply and how much margin they carry.</p>
+</div>
+<noscript><p>The Lab calculates in your browser, so it needs JavaScript. The formulas it uses are written out below.</p></noscript>
+
+<div id="lab" hidden>
+<div class="bench">
+<fieldset>
+<legend>Prices you observed</legend>
+<p class="hint">Use any format: 2.10, 11/10 or +110. Add every possible outcome of the market.</p>
+<p class="example-note" id="example-note">These are example prices, not a real market. Type over them.</p>
+<ul id="rows"></ul>
+<div class="actions">
+<button class="button plain" type="button" id="add">Add an outcome</button>
+<button class="button plain" type="button" id="clear">Start blank</button>
+<button class="button plain" type="button" id="share">Copy link</button>
+</div>
+<p class="hint" id="share-status" role="status"></p>
+<p class="hint">Prices stay in your browser. They leave it only if you share the link.</p>
+</fieldset>
+<div class="reading">
+<div id="ladybug"></div>
+<div aria-live="polite"><h2 id="sum-headline"></h2><p id="sum-detail"></p></div>
+<p class="key">Spot area shows implied probability. One full turn of the ring is 100%; red is anything beyond.</p>
+</div>
+</div>
+
+<div id="results">
+<section class="table-block">
+<h2>The same prices, in every format</h2>
+<p>Implied probability is also the break-even point: how often the outcome would need to happen for a bet at that price to come out even over time.</p>
+<table>
+<thead><tr><th scope="col">Outcome</th><th scope="col">Decimal</th><th scope="col">Fractional</th><th scope="col">American</th><th scope="col">Implied / break-even</th></tr></thead>
+<tbody id="formats"></tbody>
+</table>
+<p class="key">≈ marks a rounded conversion.</p>
+</section>
+
+<section class="table-block" id="methods">
+<h2>Take the margin out, and the method matters</h2>
+<p>To bring the total back to 100%, you must assume how the margin was spread. Two established methods make different assumptions, so they give different answers. Neither one is the true probability.</p>
+<table>
+<thead><tr><th scope="col">Outcome</th><th scope="col">As priced</th><th scope="col">Proportional method</th><th scope="col">Power method</th></tr></thead>
+<tbody id="method-rows"></tbody>
+</table>
+<p id="method-gap"></p>
+</section>
+</div>
+</div>
+
+<section class="table-block section">
+<h2>How the Lab calculates</h2>
+<div class="explain">
+<div><h3>Decimal odds</h3><p>Divide 1 by the price.</p><p class="formula">2.50 → 1 ÷ 2.50 = 40%</p></div>
+<div><h3>Fractional odds</h3><p>Divide the second number by the sum of both.</p><p class="formula">3/2 → 2 ÷ (3 + 2) = 40%</p></div>
+<div><h3>American odds, positive</h3><p>Divide 100 by the price plus 100.</p><p class="formula">+150 → 100 ÷ 250 = 40%</p></div>
+<div><h3>American odds, negative</h3><p>Drop the minus sign, then divide the price by itself plus 100.</p><p class="formula">−200 → 200 ÷ 300 = 66.7%</p></div>
+<div><h3>Overround</h3><p>Add the implied probabilities of every outcome and subtract 100%. This only works if the outcomes cannot happen together and cover every possible result.</p></div>
+<div><h3>Proportional method</h3><p>Divide each implied probability by their total. It assumes the margin is spread in proportion to probability.</p></div>
+<div><h3>Power method</h3><p>Raise every implied probability to the same exponent, chosen so the results total 100%. When there is a margin, it takes a larger share from less likely outcomes.</p></div>
+<div><h3>What the Lab cannot tell you</h3><p>Whether a price is right, still available, or worth taking. It does not know who showed your price or when, so its output is a calculation, not a verified market record.</p></div>
+</div>
+</section>
+</main>
+
+<template id="row-template">
+<li class="row">
+<input class="name" type="text" maxlength="24" autocomplete="off" placeholder="Outcome">
+<input class="price" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2.10">
+<button class="remove" type="button">×</button>
+<span class="note"></span>
+</li>
+</template>
+<footer class="site-footer">
+<div class="wrap">
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice. Gambling involves financial risk; follow the law and age limits where you live.</p>
+<nav aria-label="Footer">
+<a href="./">Probability Lab</a>
+<a href="../#limits">Limits</a>
+<a href="https://github.com/Sohadot/LadybugBets">Method and governance on GitHub</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

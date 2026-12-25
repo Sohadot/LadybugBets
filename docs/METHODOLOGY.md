@@ -101,6 +101,13 @@ sum, or other margin-allocation methods). Different methods produce different
 - LadybugBets must never present a de-margined probability without disclosing
   the normalization method used.
 
+The Probability Lab shows two named methods side by side, and prefers neither:
+
+- **Proportional:** `p_i / (p_1 + ... + p_n)`.
+- **Power:** `p_i ^ k`, with the single exponent `k` chosen so the results sum
+  to 1. When there is an overround, `k > 1`, which removes a larger share from
+  less likely outcomes.
+
 ## Interpretive limits
 
 These constraints are as important as the formulas.
