@@ -151,8 +151,9 @@ function ring(probabilities) {
 /**
  * Render a reading as an SVG string.
  * outcomes: [{ name, probability }]; title: accessible description.
+ * labels: false leaves the spots unmarked, for use where no caption can explain them.
  */
-export function renderLadybug(outcomes, title) {
+export function renderLadybug(outcomes, title, { labels = true } = {}) {
   const { navy, white } = COLORS;
   const probabilities = outcomes.map((o) => o.probability);
   const spots = layoutSpots(probabilities);
@@ -163,7 +164,7 @@ export function renderLadybug(outcomes, title) {
     lines += `<path d="M${n(s.x)} ${n(s.y)}L${n(x)} ${n(y)}"/>`;
     marks += `<circle cx="${n(s.x)}" cy="${n(s.y)}" r="${n(s.r)}" fill="${navy}"/>`;
     const size = Math.min(s.r * 0.5, 40);
-    if (size < 13) return;
+    if (!labels || size < 13) return;
     const label = String(outcomes[i].name);
     const nameSize = Math.max(size * 0.56, 19);
     const named = label !== '' && label.length * nameSize * 0.56 < s.r * 1.6 && s.r > 44;

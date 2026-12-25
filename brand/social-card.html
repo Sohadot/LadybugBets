@@ -14,6 +14,6 @@
   import { renderLadybug } from '../site/assets/ladybug.js';
   const prices = { Home: 2.1, Draw: 3.4, Away: 3.6 };
   document.getElementById('bug').innerHTML = renderLadybug(
-    Object.entries(prices).map(([name, d]) => ({ name, probability: 1 / d })), 'LadybugBets');
+    Object.entries(prices).map(([name, d]) => ({ name, probability: 1 / d })), 'LadybugBets', { labels: false });
 </script>
 </html>
