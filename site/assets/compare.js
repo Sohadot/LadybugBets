@@ -1,5 +1,6 @@
 // What may be said about two price records. Deterministic; no tolerance, no
-// averaging, no precedence between providers. It follows docs/SPOT_ONTOLOGY.md,
+// averaging, no precedence between providers. One rule is this lesson's own and is
+// marked LESSON POLICY below. The rest follows docs/SPOT_ONTOLOGY.md,
 // docs/TEMPORAL_GOVERNANCE.md and docs/CONFLICT_AND_DEDUPLICATION.md.
 //
 // A record: {
@@ -13,11 +14,18 @@
 // }
 import { parsePrice, impliedProbability } from './odds.js';
 
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
+
+// Date.parse turns 30 February into 2 March, so the calendar date is checked by itself.
+function isCalendarDate(date) {
+  const value = Date.parse(`${date}T00:00:00Z`);
+  return !Number.isNaN(value) && new Date(value).toISOString().slice(0, 10) === date;
+}
 
 /** Milliseconds, or null when no usable source time was given. Arrival time never stands in. */
 function sourceTime(record) {
-  if (typeof record.observedAt !== 'string' || !TIMESTAMP.test(record.observedAt)) return null;
+  const match = typeof record.observedAt === 'string' && TIMESTAMP.exec(record.observedAt);
+  if (!match || !isCalendarDate(match[1])) return null;
   const value = Date.parse(record.observedAt);
   return Number.isNaN(value) ? null : value;
 }
@@ -47,7 +55,9 @@ export function compareRecords(a, b) {
   if (a.state !== 'ADMITTED' || b.state !== 'ADMITTED') return result('NOT_USABLE');
 
   if (!same(a, b, 'operator')) return result('TWO_OPERATORS');
-  // Two providers on one operator: the cause of a difference is not decided here.
+  // LESSON POLICY, not an ontology rule. Movement does not require one provider,
+  // and governed evidence could support it across providers. The lesson has no
+  // such evidence, so it withholds the reading whatever the source times are.
   if (!same(a, b, 'provider')) return result('ONE_OPERATOR_TWICE');
   if (gapSeconds === null) return result('NO_SOURCE_TIME');
   if (prices[0].decimal === prices[1].decimal) return result('UNCHANGED');

@@ -100,7 +100,8 @@ node --test tests/site/*.test.mjs                     # Lab, lesson and drawing
 
 `site/compare/` is a lesson built on invented records. It explains when two prices
 can be compared; it is not SpotBoard or Market Movement, and its records are not
-governed observations.
+governed observations. It withholds Movement across two providers as a cautious
+lesson policy; the ontology does not prohibit it.
 
 Publication is a manual workflow
 ([`publish-site.yml`](.github/workflows/publish-site.yml)); merging does not

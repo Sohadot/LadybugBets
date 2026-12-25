@@ -64,7 +64,7 @@ function answer(chosen) {
   $('source').textContent = item.source[0];
   $('source').href = item.source[1];
   $('pair').innerHTML = drawing(item.records, true);
-  $('pair-key').textContent = 'Each wing is one record. Navy pairs match and white pairs differ. A dashed spot is a fact that was not given.';
+  $('pair-key').textContent = 'The spots compare three facts only: outcome, operator and source time. Navy pairs match, white pairs differ, and a dashed spot was not given. Price and provider are in the table. Matching spots do not prove that the records are valid.';
   $('answer').hidden = false;
   $('answer-title').focus();
 }
@@ -85,7 +85,7 @@ function show(index) {
     return button;
   }));
   $('pair').innerHTML = drawing(records, false);
-  $('pair-key').textContent = 'Each wing is one record. Its spots are the outcome, the operator and the source time.';
+  $('pair-key').textContent = 'Each wing is one record. Its spots show three facts only: outcome, operator and source time.';
   $('answer').hidden = true;
   document.querySelectorAll('#cases a').forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current', 'step');

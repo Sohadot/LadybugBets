@@ -179,7 +179,8 @@ export function renderLadybug(outcomes, title, { labels = true } = {}) {
 }
 
 // Two records as two wings. Mirrored spots hold the same fact from each record,
-// so a comparison becomes a test of symmetry. Spot size carries no meaning here.
+// so a comparison becomes a test of symmetry. Only the facts passed in are drawn:
+// symmetry does not show that the records are valid. Spot size carries no meaning.
 const PAIR_SPOTS = [[52, -42], [100, 38], [54, 118]];
 const PAIR_RADIUS = 41;
 

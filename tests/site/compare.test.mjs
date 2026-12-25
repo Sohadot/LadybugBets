@@ -37,16 +37,23 @@ test('missing or unresolved facts fail closed', () => {
 });
 
 test('arrival time never stands in for source time', () => {
-  for (const observedAt of [null, undefined, '', '14:59:00', '2027-03-14T14:59:00', '2027-13-45T99:99:99Z']) {
+  for (const observedAt of [null, undefined, '', '14:59:00', '2027-03-14T14:59:00', '2027-13-45T99:99:99Z',
+    '2027-02-30T14:59:00Z', '2027-02-29T14:59:00Z', '2027-04-31T14:59:00Z', '2027-03-13T24:00:00Z', '2027-03-14T14:59:00+25:00']) {
     const result = compareRecords(first, change({ observedAt }));
     assert.equal(result.verdict, 'NO_SOURCE_TIME');
     assert.equal(result.gapSeconds, null);
   }
 });
 
+test('real calendar dates and offsets are accepted', () => {
+  const leap = change({ observedAt: '2028-02-29T14:59:00Z' });
+  assert.equal(verdict(first, leap), 'MOVEMENT');
+  assert.equal(compareRecords(first, change({ observedAt: '2027-03-15T00:59:00+10:00' })).gapSeconds, 30);
+});
+
 test('different providers or names do not make different operators', () => {
   assert.equal(verdict(first, change({ reportedAs: 'Another name' })), 'MOVEMENT');
-  assert.equal(verdict(first, change({ provider: 'Provider B' })), 'ONE_OPERATOR_TWICE');
+  assert.equal(verdict(first, change({ provider: 'Provider B' })), 'ONE_OPERATOR_TWICE'); // lesson policy
 });
 
 test('conflicts block every other reading, flagged or not', () => {
