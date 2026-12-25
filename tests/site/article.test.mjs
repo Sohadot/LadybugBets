@@ -3,10 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bookSum, impliedProbability, normalizePower, normalizeProportional } from '../../site/assets/odds.js';
-import { renderLadybug } from '../../site/assets/ladybug.js';
+import { renderLadybug, renderTally } from '../../site/assets/ladybug.js';
 
-const page = readFileSync(new URL('../../site/learn/more-than-100-percent/index.html', import.meta.url), 'utf8');
-const text = page.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
+const read = (name) => readFileSync(new URL(`../../site/learn/${name}/index.html`, import.meta.url), 'utf8');
+const plain = (html) => html.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
+const page = read('more-than-100-percent');
+const text = plain(page);
+const calibration = read('one-outcome-and-calibration');
 const percent = (p) => `${(p * 100).toFixed(2)}%`;
 const implied = (...prices) => prices.map(impliedProbability);
 
@@ -50,6 +53,32 @@ test('the drawing is current', () => {
   assert.ok(page.includes(renderLadybug(outcomes, 'Ladybug with one spot per outcome')));
 });
 
+test('the Brier scores in the calibration article match the calculation', () => {
+  const group = (p, happened, total) => Array.from({ length: total }, (_, i) => (p - (i < happened ? 1 : 0)) ** 2);
+  const score = (...groups) => { const all = groups.flat(); return all.reduce((a, b) => a + b, 0) / all.length; };
+  const copy = plain(calibration);
+  const stated = [
+    [score(group(0.7, 0, 1)), '(0.7 − 0)² = 0.49'],
+    [score(group(0.5, 0, 1)), '(0.5 − 0)² = 0.25'],
+    [score(group(0.7, 7, 10)), '(7 × 0.3² + 3 × 0.7²) ÷ 10 = 0.21'],
+    [score(group(0.5, 7, 10)), 'who says 50% every time, scores 0.25'],
+    [score(group(0.5, 10, 20)), 'matches its frequency. Brier score 0.25'],
+    [score(group(0.8, 8, 10), group(0.2, 2, 10)), 'separate the events much better. Brier score 0.16'],
+    [score(group(0.95, 8, 10), group(0.05, 2, 10)), 'Brier score about 0.18'],
+    [score(group(0.9, 0, 1)), '(0.9 − 0)² = 0.81'],
+  ];
+  for (const [value, sentence] of stated) {
+    assert.ok(copy.includes(sentence), sentence);
+    assert.equal(value.toFixed(2), sentence.slice(-4));
+  }
+});
+
+test('the ten-event drawing is current and shows seven of ten', () => {
+  const events = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0].map(Boolean);
+  assert.equal(events.filter(Boolean).length, 7);
+  assert.ok(calibration.includes(renderTally(events, 'Ladybug with ten spots, one per event: seven filled for the events that happened, three open for those that did not')));
+});
+
 test('no drafting notes reached the public copy', () => {
-  assert.doesNotMatch(text, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
+  for (const copy of [text, plain(calibration)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
 });
