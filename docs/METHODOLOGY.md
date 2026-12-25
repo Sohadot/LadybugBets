@@ -59,14 +59,16 @@ observable from price alone.
 ## Overround / book percentage / implied margin measure
 
 For a market with mutually exclusive and collectively exhaustive outcomes with
-prices implying probabilities `p_1, p_2, ..., p_n`, the **overround** (also
-called the **book percentage** or an **implied margin measure**) is:
+prices implying probabilities `p_1, p_2, ..., p_n`, quoted by one source at one
+time, the **overround** (an **implied margin measure**) is:
 
 ```
 overround = (p_1 + p_2 + ... + p_n) - 1
 ```
 
-The sum `p_1 + ... + p_n` is the "book sum" or "book percentage".
+The sum `p_1 + ... + p_n` is the "book sum" or "book percentage". The overround
+is the excess of that sum over 1, not the sum itself: a book percentage of 104.8%
+is an overround of 4.8 percentage points.
 
 ### What overround is — and is not
 
@@ -100,6 +102,18 @@ sum, or other margin-allocation methods). Different methods produce different
 - A normalized probability is only meaningful when the **method is named**.
 - LadybugBets must never present a de-margined probability without disclosing
   the normalization method used.
+
+The Probability Lab shows two named methods side by side, and prefers neither:
+
+- **Proportional:** `p_i / (p_1 + ... + p_n)`.
+- **Power:** `p_i ^ k`, with the single exponent `k` chosen so the results sum
+  to 1. When there is an overround, `k > 1`, which removes a larger share from
+  less likely outcomes.
+
+Both depend on the overround conditions above (one complete market of mutually
+exclusive outcomes, one source, one time), which the Lab states but cannot check.
+The Lab supports decimal prices from 1.001 to 10,000 and withholds any normalized
+set that does not sum to 1.
 
 ## Interpretive limits
 
