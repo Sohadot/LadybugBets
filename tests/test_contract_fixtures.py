@@ -212,6 +212,31 @@ class FixtureConsistencyTests(unittest.TestCase):
                 "%s defect not independently detected" % name,
             )
 
+    def test_conflict_fixture_contradicts_its_counterpart_only_on_price(self):
+        """The pair must be the conflict its note describes: one provider, one
+        snapshot, one source time, two prices, and two separate records."""
+        first = _load_json(os.path.join(FIXTURES_ROOT, "admitted", "01_valid_complete.json"))
+        second = _load_json(os.path.join(
+            FIXTURES_ROOT, "quarantined", "04_conflicting_same_provider_assertion.json"))
+
+        def snapshot_and_row(data):
+            return data["provenance"]["source_reference"].split("#")
+
+        self.assertNotEqual(first["source_asserted"].pop("price"),
+                            second["source_asserted"].pop("price"))
+        self.assertEqual(first["source_asserted"], second["source_asserted"])
+        self.assertEqual(first["canonical"], second["canonical"])
+        for key in ("provider_id", "ingested_at"):
+            self.assertEqual(first["provenance"][key], second["provenance"][key])
+        self.assertEqual(snapshot_and_row(first)[0], snapshot_and_row(second)[0])
+
+        self.assertNotEqual(snapshot_and_row(first)[1], snapshot_and_row(second)[1])
+        self.assertNotEqual(first["provenance"]["source_record_id"],
+                            second["provenance"]["source_record_id"])
+        self.assertNotEqual(first["contract"]["observation_id"],
+                            second["contract"]["observation_id"])
+        self.assertIn(first["contract"]["observation_id"], second["governance"]["notes"])
+
 
 class IdentityMappingTests(unittest.TestCase):
     def _mapping_files(self):
