@@ -112,6 +112,13 @@ class SiteTests(unittest.TestCase):
             if target and not urlparse(target).scheme:
                 self.assertTrue(target.startswith(("/", "#")), target)
 
+    def test_visual_constitution_is_referenced_by_governance(self):
+        root = os.path.dirname(SITE)
+        self.assertTrue(os.path.isfile(os.path.join(root, "docs", "VISUAL_CONSTITUTION.md")))
+        for name in ("README.md", "DECISION_LOG.md", os.path.join("docs", "FOUNDATION.md")):
+            with open(os.path.join(root, name), encoding="utf-8") as handle:
+                self.assertIn("VISUAL_CONSTITUTION.md", handle.read(), name)
+
     def test_social_card_is_1200_by_630(self):
         with open(os.path.join(SITE, "assets", "brand", "social-card.png"), "rb") as handle:
             self.assertEqual(struct.unpack(">II", handle.read(24)[16:24]), (1200, 630))

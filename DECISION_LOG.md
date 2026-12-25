@@ -8,6 +8,7 @@ foundations.
   postponed to a later governance decision).
 - Sprint 0 decisions (DEC-001 – DEC-014) and Sprint 1 decisions
   (DEC-015 – DEC-021) are all dated **2026-09-21**.
+- DEC-022 is a Founder directive dated **2026-12-25**.
 
 | ID | Date | Status | Decision |
 | --- | --- | --- | --- |
@@ -32,6 +33,7 @@ foundations.
 | DEC-019 | 2026-09-21 | Ratified | **Provenance-Preserving Conflict and Correction.** Duplicates require demonstrated same source assertion (not merely matching canonical identity + price); different providers are separate provenance paths. Same-provider incompatible assertions are retained, never silently last-write-wins. Corrections are append-only via `supersedes_observation_id`, and superseded records remain traceable. Provider precedence is not ratified. See [docs/CONFLICT_AND_DEDUPLICATION.md](docs/CONFLICT_AND_DEDUPLICATION.md). |
 | DEC-020 | 2026-09-21 | Ratified | **Temporal Evidence and Freshness.** Source-observed time and ingestion time remain distinct; `ingested_at` cannot silently substitute for source quote time, and an observation lacking adequate source-observed timing cannot support a source-time Movement claim. Freshness exists only under an explicitly named governed policy; `current`/`live`/`fresh`/`stale` are not intrinsic source facts; no universal numeric freshness threshold is ratified. See [docs/TEMPORAL_GOVERNANCE.md](docs/TEMPORAL_GOVERNANCE.md). |
 | DEC-021 | 2026-09-21 | Ratified | **Derived Values Reference Source Observations.** Derived analytical outputs (implied/normalized probability, movement, consensus, future closing comparison) must reference governed source `observation_id`(s) and must not overwrite source fields or masquerade as source assertions. This reinforces DEC-004; derived values never appear inside the source observation envelope. |
+| DEC-022 | 2026-12-25 | Ratified | **Visual Constitution v1.0.** Every spot has a meaning; beauty must serve meaning; development is cumulative, not substitutive. Conceptual symbolism and quantitative encoding stay distinguishable, and revisions are explicit and versioned. The Spot definition and the website palette are unchanged. See [docs/VISUAL_CONSTITUTION.md](docs/VISUAL_CONSTITUTION.md). |
 
 ## Deferred / open questions
 

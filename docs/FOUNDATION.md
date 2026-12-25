@@ -47,6 +47,9 @@ not "the bet" but the "Spot" — a small, legible, attributable unit of market
 observation. The brand and the product vocabulary reinforce the same idea:
 looking closely at distinct marks in the market and organizing them.
 
+The drawings follow the same idea. [VISUAL_CONSTITUTION.md](VISUAL_CONSTITUTION.md)
+records what each visual element means.
+
 ## Long-horizon product direction
 
 LadybugBets may evolve across several directions, none of which are committed

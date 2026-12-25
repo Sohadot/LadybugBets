@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+Source of the version 2 social card. Meanings: docs/VISUAL_CONSTITUTION.md.
+Original artwork, drawn entirely by this file: no stock, traced or generated imagery.
+Fonts: Gloock and Hanken Grotesk, from site/assets/fonts.
+Serve the repository root, open this page at 1200x630 and capture it.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>LadybugBets social card, version 2</title>
+<style>
+  @font-face { font-family: Gloock; src: url(../site/assets/fonts/gloock.woff2); }
+  @font-face { font-family: Hanken; src: url(../site/assets/fonts/hanken-grotesk.woff2); font-weight: 100 900; }
+  * { margin: 0; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #FAF8F2; color: #142E50; }
+  svg { position: absolute; inset: 0; }
+  div { position: absolute; left: 72px; top: 0; height: 630px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font: 400 65px/1 Gloock; letter-spacing: -.012em; white-space: nowrap; }
+  .tagline { margin-top: 22px; font: 600 36px/1.1 Hanken; color: #C92535; }
+  .thesis { margin-top: 42px; font: 500 30px/1.36 Hanken; }
+</style>
+<div><h1>LadybugBets.com</h1><p class="tagline">Spot the Edge.</p><p class="thesis">Uncertainty is inevitable.<br>Understanding is not.</p></div>
+<script type="module">
+const NAVY = '#142E50', RED = '#C92535', MINT = '#A8E6CF', PALE = '#DDF5E9', IVORY = '#FAF8F2';
+const CENTRE = [882, 318], TILT = 12, RING = 218;
+const SHELL = 124, HINGE = -112, OPENING = 17; // each wing case turns this many degrees about the hinge
+const rad = (d) => (d * Math.PI) / 180, n = (v) => +v.toFixed(2);
+const at = (deg, r) => [Math.sin(rad(deg)) * r, -Math.cos(rad(deg)) * r];
+const seg = ([a, b], [c, d]) => `M${n(a)} ${n(b)}L${n(c)} ${n(d)}`;
+const arc = (from, to, r) => `M${at(from, r).map(n).join(' ')}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(to, r).map(n).join(' ')}`;
+const turn = ([x, y], deg) => { // about the hinge
+  const c = Math.cos(rad(deg)), s = Math.sin(rad(deg)), dy = y - HINGE;
+  return [x * c - dy * s, HINGE + x * s + dy * c];
+};
+
+// Six spots, one per Spot class (DEC-003), equal and evenly spaced: no class outranks another.
+const SPOT = 20, ORBIT = 70;
+const spots = [30, 90, 150, 210, 270, 330].map((deg) => {
+  const closed = at(deg, ORBIT), side = closed[0] > 0 ? 1 : -1;
+  return { closed, side, open: turn(closed, -side * OPENING) };
+});
+
+// The red arc is the wings' opening carried out to the ring, so its length is constructed, not chosen.
+const b = HINGE * Math.cos(rad(OPENING)), reach = -b + Math.sqrt(b * b - HINGE * HINGE + RING * RING);
+const edge = [Math.sin(rad(OPENING)) * reach, HINGE + Math.cos(rad(OPENING)) * reach];
+const half = (Math.atan2(edge[0], edge[1]) * 180) / Math.PI;
+
+let ticks = '', major = '';
+for (let i = 0; i < 100; i += 1) { // one hundredth of the circle each
+  const d = seg(at(i * 3.6, RING + 9), at(i * 3.6, RING + (i % 5 ? 17 : 24)));
+  if (i % 5) ticks += d; else major += d;
+}
+const ring = `<circle r="${RING + 44}" fill="none" stroke="${NAVY}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0 8.23" opacity=".42"/>
+  <path d="${ticks}" stroke="${NAVY}" stroke-width="1.1" opacity=".5"/><path d="${major}" stroke="${NAVY}" stroke-width="1.5" opacity=".75"/>
+  <path d="${arc(180 + half + 2, 540 - half - 2, RING)}" fill="none" stroke="${NAVY}" stroke-width="3.4"/>
+  <path d="${arc(180 - half, 180 + half, RING)}" fill="none" stroke="${RED}" stroke-width="7"/>
+  <path d="${seg([0, HINGE], edge)}${seg([0, HINGE], [-edge[0], edge[1]])}" stroke="${RED}" stroke-width="1.3" opacity=".75"/>`;
+const bearing = ({ open }) => (Math.atan2(open[0], -open[1]) * 180) / Math.PI;
+const sight = spots.map((s) => `<path d="${seg(s.open, at(bearing(s), RING))}"/>`).join('');
+const nodes = spots.map((s) => { const [x, y] = at(bearing(s), RING); return `<circle cx="${n(x)}" cy="${n(y)}" r="4.6" fill="${IVORY}" stroke="${NAVY}" stroke-width="2.2"/>`; }).join('');
+
+const CASE = `M3 -121A${SHELL} ${SHELL} 0 0 1 3 124Q-4 0 3 -121Z`;
+const INSET = 'M11 -110A113 113 0 0 1 11 112Q5 0 11 -110Z';
+const wingCase = (side) => {
+  const flip = side < 0 ? 'transform="scale(-1 1)"' : '', key = side < 0 ? 'L' : 'R';
+  const marks = spots.filter((s) => s.side === side).map(({ closed: [x, y], open }) => {
+    const out = at(bearing({ open }), 300), local = [out[0] - open[0], out[1] - open[1]];
+    const [ux, uy] = turn([local[0], local[1] + HINGE], side * OPENING).map((v, i) => (i ? v - HINGE : v) / Math.hypot(...local));
+    return `<path d="${seg([x, y], [x + ux * 200, y + uy * 200])}" stroke="${IVORY}" stroke-width="1.2" opacity=".6"/>` +
+      [27, 34, 41].map((r, i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="none" stroke="${IVORY}" stroke-width="1.2" opacity="${[0.7, 0.48, 0.28][i]}"/>`).join('') +
+      `<circle cx="${n(x)}" cy="${n(y)}" r="${SPOT}" fill="url(#spot)"/>`;
+  }).join('');
+  return `<g transform="rotate(${-side * OPENING} 0 ${HINGE})"><path d="${CASE}" ${flip} fill="url(#red${key})" filter="url(#lift)"/>
+    <path d="${CASE}" ${flip} fill="url(#shade${key})"/><clipPath id="c${key}"><path d="${INSET}" ${flip}/></clipPath><g clip-path="url(#c${key})">${marks}</g>
+    <path d="${INSET}" ${flip} fill="none" stroke="${IVORY}" stroke-width="1.8" opacity=".85"/></g>`;
+};
+
+const WING = 'M0 0C46 -46 150 -78 236 -44C276 -26 272 18 222 40C150 70 44 48 0 0Z';
+const VEINS = 'M0 0C70 -36 160 -54 244 -30M0 0C80 -20 170 -26 262 -6M0 0C80 -4 160 4 236 26M0 0C60 12 120 30 178 50M116 -46C130 -32 134 -24 130 -19M150 -52C160 -30 160 -10 152 6M196 -46C204 -24 200 4 190 14';
+const hindWing = (side) => `<g transform="${side < 0 ? 'scale(-1 1) ' : ''}translate(6 -76) rotate(18) scale(.98)"><path d="${WING}" fill="url(#wing)"/><path d="${VEINS}" fill="none" stroke="${NAVY}" stroke-width="1" opacity=".3"/><path d="${WING}" fill="none" stroke="#fff" stroke-width="3"/><path d="${WING}" fill="none" stroke="${NAVY}" stroke-width="1" opacity=".45"/></g>`;
+
+const LEGS = [['M58 -100Q84 -110 98 -126', 'M98 -126Q113 -138 121 -154', 'M121 -154Q126 -163 136 -165'],
+  ['M100 -4Q130 -10 150 -2', 'M150 -2Q168 10 176 30', 'M176 30Q181 40 191 42'],
+  ['M92 74Q118 88 130 106', 'M130 106Q138 124 137 144', 'M137 144Q138 155 146 161']]
+  .map((leg) => leg.map((d, i) => `<path d="${d}" stroke-width="${[8.5, 5.4, 3][i]}"/>`).join('')).join('');
+const both = (s) => `${s}<g transform="scale(-1 1)">${s}</g>`;
+
+const body = `<g fill="none" stroke="${NAVY}" stroke-linecap="round">${both(LEGS)}</g>
+  <ellipse cy="10" rx="66" ry="112" fill="url(#abdomen)"/>
+  <g fill="none" stroke="${MINT}" stroke-width="1.2" opacity=".5">${[-20, 6, 32, 58, 84].map((y) => `<path d="M-60 ${y}Q0 ${y + 13} 60 ${y}"/>`).join('')}</g>
+  ${wingCase(-1)}${wingCase(1)}
+  <g transform="translate(0 -17) scale(.92)"><g fill="none" stroke="${NAVY}" stroke-width="4" stroke-linecap="round">${both('<path d="M15 -168C20 -192 36 -203 54 -202"/>')}</g>
+  <g fill="${RED}"><circle cx="56" cy="-202" r="6"/><circle cx="-56" cy="-202" r="6"/></g>
+  <path d="M-36 -146C-38 -172 -20 -184 0 -184S38 -172 36 -146Z" fill="url(#head)"/>
+  <path d="M-78 -98C-86 -134 -54 -158 0 -158S86 -134 78 -98C50 -84 26 -79 0 -79S-50 -84 -78 -98Z" fill="url(#head)" stroke="${IVORY}" stroke-width="3"/>
+  <g fill="${IVORY}">${both('<path d="M74 -103C78 -127 64 -141 44 -148C44 -127 54 -110 74 -103Z"/>')}</g></g>`;
+
+let ids = 0;
+const leaf = (x, y, angle, L, W, fill = 'leafA') => {
+  const id = `leaf${ids++}`, k = L * 0.12;
+  const d = `M0 0C${n(L * 0.2)} ${n(-W * 1.05)} ${n(L * 0.62)} ${n(-W * 1.15)} ${L} ${n(-k)}C${n(L * 0.72)} ${n(W * 0.75)} ${n(L * 0.28)} ${n(W * 0.98)} 0 0Z`;
+  let veins = '';
+  for (let i = 1; i < 9; i += 1) {
+    const t = i / 9.5, s = Math.sin(Math.PI * t) * W;
+    veins += `M${n(L * t)} ${n(-k * t * t)}q${n(L * 0.07)} ${n(-s * 0.68)} ${n(L * 0.17)} ${n(-s * 1.1)}M${n(L * t)} ${n(-k * t * t)}q${n(L * 0.07)} ${n(s * 0.6)} ${n(L * 0.16)} ${n(s)}`;
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${angle})"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="url(#${fill})"/><path clip-path="url(#${id})" d="${veins}" fill="none" stroke="${NAVY}" stroke-width=".8" opacity=".24"/><path d="M0 0Q${n(L * 0.5)} 0 ${L} ${n(-k)}" fill="none" stroke="${NAVY}" stroke-width="1.1" opacity=".38"/></g>`;
+};
+const botanicals = `<path d="M1118 578C1092 500 1130 420 1122 330C1114 240 1076 170 1092 66" fill="none" stroke="${NAVY}" stroke-width="2" opacity=".32" stroke-linecap="round"/>` +
+  leaf(1121, 350, -48, 62, 21) + leaf(1108, 236, -150, 150, 40, 'leafB') + leaf(1098, 190, -40, 66, 21) + leaf(1091, 72, -112, 34, 11) +
+  leaf(1110, 446, -30, 60, 20) + leaf(1109, 512, 176, 150, 36) +
+  leaf(742, 548, -152, 104, 28, 'leafB') + leaf(742, 548, -8, 124, 28) + leaf(716, 168, -122, 92, 27, 'leafB');
+
+const grad = (tag, id, attrs, stops) => `<${tag} id="${id}" ${attrs}>${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${tag}>`;
+const user = 'gradientUnits="userSpaceOnUse"';
+document.body.insertAdjacentHTML('afterbegin', `<svg width="1200" height="630" viewBox="0 0 1200 630" aria-hidden="true"><defs>
+  ${grad('linearGradient', 'leafA', 'x2="1" y2="1"', [[0, '#8FD9BD'], [0.55, MINT], [1, PALE]])}${grad('linearGradient', 'leafB', 'y1="1" x2="1" y2="0"', [[0, MINT], [1, '#CFF0E1']])}
+  ${grad('linearGradient', 'wing', 'x2="1" y2=".4"', [[0, '#86D6B8', 0.95], [0.5, MINT, 0.85], [1, PALE, 0.8]])}
+  ${grad('radialGradient', 'redL', `${user} cx="-52" cy="-50" r="190"`, [[0, '#DE3F4C'], [0.42, RED], [1, '#9E1727']])}${grad('radialGradient', 'redR', `${user} cx="34" cy="-60" r="200"`, [[0, '#D93643'], [0.42, RED], [1, '#981626']])}
+  ${grad('radialGradient', 'shadeL', `${user} cx="-60" cy="-62" r="62"`, [[0, '#fff', 0.3], [1, '#fff', 0]])}${grad('radialGradient', 'shadeR', `${user} cx="50" cy="-70" r="60"`, [[0, '#fff', 0.2], [1, '#fff', 0]])}
+  ${grad('radialGradient', 'spot', 'cx=".36" cy=".3" r=".8"', [[0, '#26456C'], [0.6, NAVY], [1, '#0E2340']])}${grad('radialGradient', 'head', 'cx=".38" cy=".22" r=".85"', [[0, '#2B4B74'], [0.55, NAVY], [1, '#0E2340']])}
+  ${grad('linearGradient', 'abdomen', 'x2="1"', [[0, '#0E2340'], [0.45, '#23436B'], [1, '#0E2340']])}
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#0E2340" flood-opacity=".36"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="32"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .08 0 0 0 0 .18 0 0 0 0 .31 0 0 0 .5 -.2"/></filter></defs>
+  <ellipse cx="910" cy="325" rx="255" ry="270" fill="${MINT}" opacity=".6" filter="url(#soft)"/><circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${RING}" fill="${PALE}" opacity=".72"/>
+  ${botanicals}
+  <g transform="translate(${CENTRE}) rotate(${TILT})">${ring}${hindWing(1)}${hindWing(-1)}<g stroke="${NAVY}" stroke-width="1.3" opacity=".6">${sight}</g>${nodes}${body}</g>
+  <rect width="1200" height="630" filter="url(#paper)" opacity=".13"/></svg>`);
+</script>
+</html>

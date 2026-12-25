@@ -66,6 +66,7 @@ and Market Movement are planned surfaces, not shipped features:
 - [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — mathematical and interpretive discipline
 - [docs/RESPONSIBLE_USE.md](docs/RESPONSIBLE_USE.md) — responsible-use policy
 - [docs/PUBLICATION_POLICY.md](docs/PUBLICATION_POLICY.md) — publication policy
+- [docs/VISUAL_CONSTITUTION.md](docs/VISUAL_CONSTITUTION.md) — what the drawings mean; read before any visual work
 - [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) — MVP v0.1 scope
 - [DECISION_LOG.md](DECISION_LOG.md) — durable decisions
 
