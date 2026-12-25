@@ -88,7 +88,8 @@ selected or built.
 
 `site/` is plain HTML, CSS and JavaScript with no build step, no dependencies and
 no third-party requests. The Lab calculates in the browser from prices the user
-types; it stores nothing and sends nothing. Its results are calculations under
+types, with no storage and no data requests; a shared link contains the values
+entered. Its results are calculations under
 [docs/METHODOLOGY.md](docs/METHODOLOGY.md), not governed market observations.
 
 ```

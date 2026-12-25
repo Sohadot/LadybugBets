@@ -1,12 +1,27 @@
 // Odds arithmetic for the Probability Lab.
 // Every formula here is defined in docs/METHODOLOGY.md. No network, no storage.
 
+/** Decimal prices the Lab supports. Outside this range the arithmetic stops being meaningful. */
+export const MIN_DECIMAL = 1.001;
+export const MAX_DECIMAL = 10000;
+const EPSILON = 1e-9;
+
 /**
  * Read a price as typed. The notation decides the format:
  *   "11/10" fractional, "+110" / "-150" American, "2.10" decimal.
  * Returns { ok: true, format, decimal } or { ok: false, reason }.
  */
 export function parsePrice(raw) {
+  const parsed = readNotation(raw);
+  if (!parsed.ok) return parsed;
+  const { decimal } = parsed;
+  if (!Number.isFinite(decimal) || decimal < MIN_DECIMAL - EPSILON || decimal > MAX_DECIMAL + EPSILON) {
+    return { ok: false, reason: 'The Lab reads prices from 1.001 to 10000 in decimal terms.' };
+  }
+  return parsed;
+}
+
+function readNotation(raw) {
   const text = String(raw).trim().replace(/\u2212/g, '-').replace(/\s*\/\s*/g, '/');
   if (text === '') return { ok: false, reason: 'empty' };
 
@@ -42,26 +57,35 @@ export const impliedProbability = (decimal) => 1 / decimal;
 
 export const bookSum = (probabilities) => probabilities.reduce((sum, p) => sum + p, 0);
 
+/** A normalized set, or null if it does not actually sum to 1. */
+function verified(values) {
+  const valid = values.every((v) => Number.isFinite(v) && v >= 0 && v <= 1);
+  return valid && Math.abs(bookSum(values) - 1) < 1e-9 ? values : null;
+}
+
 /** Proportional method: divide each implied probability by the book sum. */
 export function normalizeProportional(probabilities) {
   const sum = bookSum(probabilities);
-  return probabilities.map((p) => p / sum);
+  return verified(probabilities.map((p) => p / sum));
 }
 
-/** Power method: raise each implied probability to one exponent k so they sum to 1. */
+/** Power method: raise each implied probability to one exponent k so they sum to 1. Null if no such k is found. */
 export function normalizePower(probabilities) {
   if (probabilities.length < 2) return null;
   let low = 0;
   let high = 1;
   const total = (k) => probabilities.reduce((sum, p) => sum + p ** k, 0);
-  while (total(high) > 1 && high < 1e7) high *= 2;
+  while (total(high) > 1) {
+    high *= 2;
+    if (high > 1e6) return null; // supported prices need k below about 2,100
+  }
   for (let i = 0; i < 200; i += 1) {
     const mid = (low + high) / 2;
     if (total(mid) > 1) low = mid;
     else high = mid;
   }
   const k = (low + high) / 2;
-  return probabilities.map((p) => p ** k);
+  return verified(probabilities.map((p) => p ** k));
 }
 
 /** Decimal to American. `exact` is false when the shown integer is rounded. */
@@ -74,11 +98,12 @@ export function toAmerican(decimal) {
   };
 }
 
-/** Decimal to the nearest fraction with a denominator of 100 or less. */
+/** Decimal to the nearest fraction: denominator up to 100, or up to 1000 when that is too coarse. */
 export function toFractional(decimal) {
   const target = decimal - 1;
   let best = { n: 1, d: 100, error: Infinity };
-  for (let d = 1; d <= 100; d += 1) {
+  for (let d = 1; d <= 1000; d += 1) {
+    if (d === 101 && best.error / target < 0.005) break;
     const n = Math.max(1, Math.round(target * d));
     const error = Math.abs(n / d - target);
     if (error < best.error - 1e-9) best = { n, d, error };
@@ -86,4 +111,4 @@ export function toFractional(decimal) {
   return { text: `${best.n}/${best.d}`, exact: best.error < 1e-6 };
 }
 
-export const formatPercent = (p, digits = 1) => `${(p * 100).toFixed(digits)}%`;
+export const formatPercent = (p) => (p > 0 && p < 0.0005 ? '<0.1%' : `${(p * 100).toFixed(1)}%`);

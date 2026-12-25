@@ -1,11 +1,12 @@
-// Probability Lab interface. Runs entirely in the browser; stores and sends nothing.
+// Probability Lab interface. Calculations run in the browser. The page makes no
+// data requests and keeps no storage; a shared link contains the entered values.
 import {
   parsePrice, impliedProbability, bookSum, normalizeProportional, normalizePower,
   toAmerican, toFractional, formatPercent,
 } from './odds.js';
 import { renderLadybug } from './ladybug.js';
+import { MAX_OUTCOMES, encodeReading, decodeReading } from './share.js';
 
-const MAX_OUTCOMES = 8;
 const EXAMPLE = [
   { name: 'Home', price: '2.10' },
   { name: 'Draw', price: '3.40' },
@@ -15,7 +16,12 @@ const EXAMPLE = [
 const $ = (id) => document.getElementById(id);
 const rows = $('rows');
 const template = $('row-template');
-let isExample = false;
+const ORIGINS = {
+  example: 'These are example prices, not a real market. Type over them.',
+  shared: 'Opened from a shared link. Someone entered these prices; LadybugBets has not verified them.',
+  refused: 'That link could not be opened in full, so nothing from it is shown. These are example prices.',
+};
+let origin = '';
 
 function addRow({ name = '', price = '' } = {}) {
   if (rows.children.length >= MAX_OUTCOMES) return null;
@@ -25,7 +31,7 @@ function addRow({ name = '', price = '' } = {}) {
   row.querySelector('.remove').addEventListener('click', () => {
     const next = row.nextElementSibling || row.previousElementSibling;
     row.remove();
-    isExample = false;
+    origin = '';
     update();
     (next ? next.querySelector('.price') : $('add')).focus();
   });
@@ -33,10 +39,10 @@ function addRow({ name = '', price = '' } = {}) {
   return row;
 }
 
-function setRows(list, example = false) {
+function setRows(list, from = '') {
   rows.replaceChildren();
   list.forEach(addRow);
-  isExample = example;
+  origin = from;
   update();
 }
 
@@ -59,17 +65,17 @@ function cell(label, text, tag = 'td') {
 function describeSum(sum, count, skipped) {
   const total = formatPercent(sum);
   if (skipped > 0) {
-    return ['The market is incomplete', `${skipped === 1 ? 'One price is' : `${skipped} prices are`} missing or unreadable, so the sum and the margin are withheld until every outcome has a price.`];
+    return ['The market is incomplete', `${skipped === 1 ? 'One price is' : `${skipped} prices are`} missing or unreadable, so the sum and the overround are withheld until every outcome has a price.`];
   }
   if (count === 1) {
-    return [`This price implies ${total}`, 'That is also its break-even probability. Add the market\u2019s other outcomes to see how much margin the prices carry.'];
+    return [`This price implies ${total}`, 'That is also its break-even probability. Add the market\u2019s other outcomes to see the overround.'];
   }
   const points = Math.abs((sum - 1) * 100).toFixed(1);
   if (points === '0.0') {
-    return [`These prices add up to ${total}`, 'There is no measurable margin in them, if the outcomes listed are the whole market.'];
+    return [`These prices add up to ${total}`, 'If they form one complete market, they show no measurable overround.'];
   }
   if (sum > 1) {
-    return [`These prices add up to ${total}`, `The ${points} points above 100% are the overround: margin built into the prices. It is not a measure of what an operator actually earns.`];
+    return [`These prices add up to ${total}`, `If they form one complete market, the ${points} points above 100% are the overround. It describes the quoted prices, not what an operator actually earns.`];
   }
   return [`These prices add up to only ${total}`, `They fall ${points} points short of 100%. Check for a missing outcome, a mistyped price, or prices taken from different places or times. A shortfall on screen is not a guaranteed opportunity.`];
 }
@@ -94,15 +100,17 @@ function update() {
   const skipped = entries.length - valid.length;
   const probabilities = valid.map((e) => impliedProbability(e.parsed.decimal));
   const sum = bookSum(probabilities);
-  const hasMargin = skipped === 0 && valid.length > 1 && sum > 1;
-  const proportional = hasMargin ? normalizeProportional(probabilities) : null;
-  const power = hasMargin ? normalizePower(probabilities) : null;
+  const hasOverround = skipped === 0 && valid.length > 1 && sum > 1;
+  const proportional = hasOverround ? normalizeProportional(probabilities) : null;
+  const power = hasOverround ? normalizePower(probabilities) : null;
 
   $('add').disabled = rows.children.length >= MAX_OUTCOMES;
-  $('example-note').hidden = !isExample;
+  $('origin-note').textContent = ORIGINS[origin] || '';
   $('results').hidden = valid.length === 0;
-  $('methods').hidden = !hasMargin;
-  $('share').disabled = valid.length === 0;
+  $('methods').hidden = !hasOverround;
+  const complete = valid.length > 0 && skipped === 0;
+  $('share').disabled = !complete;
+  $('share-status').textContent = complete ? '' : 'To share, give every outcome a valid price or remove it.';
 
   const outcomes = valid.map((e, i) => ({ name: e.name, probability: probabilities[i] }));
   const summary = outcomes.map((o) => `${o.name} ${formatPercent(o.probability)}`).join(', ');
@@ -131,53 +139,36 @@ function update() {
     return tr;
   }));
 
-  if (hasMargin) {
+  if (hasOverround) {
     $('method-rows').replaceChildren(...valid.map((e, i) => {
       const tr = document.createElement('tr');
       tr.append(
         cell('', e.name, 'th'),
         cell('As priced', formatPercent(probabilities[i])),
-        cell('Proportional', formatPercent(proportional[i])),
-        cell('Power', formatPercent(power[i])),
+        cell('Proportional', proportional ? formatPercent(proportional[i]) : 'Withheld'),
+        cell('Power', power ? formatPercent(power[i]) : 'Withheld'),
       );
       return tr;
     }));
-    const gap = Math.max(...proportional.map((p, i) => Math.abs(p - power[i]))) * 100;
-    $('method-gap').textContent = gap < 0.05
-      ? 'Here both methods agree to one decimal place.'
+    const gap = proportional && power ? Math.max(...proportional.map((p, i) => Math.abs(p - power[i]))) * 100 : null;
+    $('method-gap').textContent = gap === null
+      ? 'A result that does not total 100% is withheld.'
+      : gap < 0.05 ? 'Here both methods agree to one decimal place.'
       : `Here the two methods differ by up to ${gap.toFixed(1)} points. The prices are the same; only the assumption changed.`;
   }
 }
 
-// A reading can be shared as a link. It lives after the # and is never sent to a server.
-function toHash() {
-  const params = new URLSearchParams();
-  readRows().filter((e) => e.parsed.ok).forEach((e) => {
-    params.append('n', e.typedName);
-    params.append('p', e.raw);
-  });
-  return `#${params}`;
-}
-
-function fromHash() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const names = params.getAll('n');
-  return params.getAll('p').slice(0, MAX_OUTCOMES).map((price, i) => ({
-    name: (names[i] || '').slice(0, 24),
-    price: price.slice(0, 14),
-  }));
-}
-
+// A shared reading lives in the link fragment and contains the names and prices as entered.
 function load() {
-  const shared = fromHash();
-  if (shared.length) setRows(shared);
-  else setRows(EXAMPLE, true);
+  const { status, rows: shared } = decodeReading(location.hash);
+  if (status === 'ok') setRows(shared, 'shared');
+  else setRows(EXAMPLE, status === 'refused' ? 'refused' : 'example');
 }
 
-rows.addEventListener('input', () => { isExample = false; update(); });
+rows.addEventListener('input', () => { origin = ''; update(); });
 $('add').addEventListener('click', () => {
   const row = addRow();
-  isExample = false;
+  origin = '';
   update();
   if (row) row.querySelector('.name').focus();
 });
@@ -186,7 +177,9 @@ $('clear').addEventListener('click', () => {
   rows.querySelector('.name').focus();
 });
 $('share').addEventListener('click', async () => {
-  history.replaceState(null, '', toHash());
+  const fragment = encodeReading(readRows().map((e) => ({ name: e.typedName, price: e.raw })));
+  if (!fragment) return;
+  history.replaceState(null, '', fragment);
   try {
     await navigator.clipboard.writeText(location.href);
     $('share-status').textContent = 'Link copied.';

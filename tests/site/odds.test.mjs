@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as odds from '../../site/assets/odds.js';
+import { encodeReading, decodeReading } from '../../site/assets/share.js';
 import { layoutSpots, renderLadybug } from '../../site/assets/ladybug.js';
 
 const near = (actual, expected, tolerance = 1e-9) =>
@@ -36,7 +37,9 @@ test('converts between formats and flags rounding', () => {
   assert.deepEqual(odds.toAmerican(2), { text: '+100', exact: true });
   assert.deepEqual(odds.toAmerican(1.5), { text: '\u2212200', exact: true });
   assert.equal(odds.toAmerican(1.91).exact, false);
-  assert.equal(odds.toFractional(1 + 1 / 101).exact, false);
+  assert.equal(odds.toFractional(1.0001 + 1 / 3).exact, false);
+  assert.equal(odds.toFractional(1.001).text, '1/1000');
+  assert.equal(odds.formatPercent(1 / 10000), '<0.1%');
 });
 
 test('both normalization methods sum to one, and differ as described', () => {
@@ -46,7 +49,45 @@ test('both normalization methods sum to one, and differ as described', () => {
   near(odds.bookSum(proportional), 1);
   near(odds.bookSum(power), 1);
   assert.ok(power[0] > proportional[0] && power[2] < proportional[2]);
-  near(odds.bookSum(odds.normalizePower([1 / 1.0001, 1 / 1.0001])), 1, 1e-6);
+});
+
+test('refuses prices outside the supported range in every format', () => {
+  for (const bad of ['1.000000000001', '1.0009', '10001', '1/999999', '1/99999999', '0.000001/999999', '999999/0.0001', '-9999999', '+9999999']) {
+    assert.equal(odds.parsePrice(bad).ok, false, bad);
+  }
+  for (const good of ['1.001', '10000', '1/1000', '-100000', '+999900']) {
+    assert.equal(odds.parsePrice(good).ok, true, good);
+  }
+});
+
+test('normalizes at the limits of the range, and withholds rather than return a bad sum', () => {
+  const low = 1 / odds.MIN_DECIMAL;
+  const high = 1 / odds.MAX_DECIMAL;
+  for (const set of [[low, low], Array(8).fill(low), [low, high], [low, low, high]]) {
+    near(odds.bookSum(odds.normalizePower(set)), 1);
+    near(odds.bookSum(odds.normalizeProportional(set)), 1);
+  }
+  const extreme = 1 / 1.000000000001;
+  assert.equal(odds.normalizePower([extreme, extreme]), null);
+  assert.equal(odds.normalizePower([1, 1]), null);
+  assert.equal(odds.normalizeProportional([Infinity, 0.5]), null);
+});
+
+test('an incomplete market cannot be shared', () => {
+  const full = [{ name: 'Home', price: '2.10' }, { name: '', price: '11/10' }, { name: 'A&B', price: '+260' }];
+  assert.deepEqual(decodeReading(encodeReading(full)), { status: 'ok', rows: full });
+  for (const price of ['', 'abc', '1']) {
+    assert.equal(encodeReading([...full, { name: 'X', price }]), null);
+  }
+  assert.equal(encodeReading([]), null);
+});
+
+test('a shared link is opened whole or refused, never trimmed', () => {
+  assert.equal(decodeReading('').status, 'none');
+  assert.equal(decodeReading(`#${'n=&p=9&'.repeat(9)}`).status, 'refused');
+  assert.equal(decodeReading('#n=a&p=2&p=3').status, 'refused');
+  assert.equal(decodeReading('#n=a&p=2.0000000000000001').status, 'refused');
+  assert.equal(decodeReading('#n=a&p=2&n=b&p=').rows.length, 2);
 });
 
 test('spots keep area proportional to probability, inside the shell, without overlap', () => {
