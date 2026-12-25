@@ -5,9 +5,9 @@
   },
   "provenance": {
     "provider_id": "PRV_ALPHA",
-    "source_reference": "feed:PRV_ALPHA/snapshot/2027-03-14T15:02:00Z#row-4750",
+    "source_reference": "feed:PRV_ALPHA/snapshot/2027-03-14T14:58:32Z#row-4750",
     "source_record_id": "rec-4750",
-    "ingested_at": "2027-03-14T15:02:00Z"
+    "ingested_at": "2027-03-14T14:58:32Z"
   },
   "source_asserted": {
     "source_event_id": "evt-55321",
@@ -26,7 +26,7 @@
       { "source_participant_id": "team-200", "source_participant_name": "Marigold United", "source_role": "away" }
     ],
     "source_start_time": "2027-03-14T15:00:00+00:00",
-    "source_observed_at": "2027-03-14T15:01:58+00:00",
+    "source_observed_at": "2027-03-14T14:58:30+00:00",
     "source_jurisdiction": "UK",
     "price": 2.55,
     "price_format": "decimal"
