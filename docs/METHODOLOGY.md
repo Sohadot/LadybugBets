@@ -51,8 +51,9 @@ Example: `3/2` → `2 / (3 + 2) = 0.40` (40%).
 
 The break-even probability of a price is the implied probability computed above:
 it is the probability at which the expected value of a stake at that price is
-zero, before any margin considerations. For decimal odds `d`, break-even
-probability is `1 / d`. A wager is only expected-value-positive if the true
+zero. For decimal odds `d`, break-even probability is `1 / d`. This assumes
+standard fixed-odds decimal settlement, where a winning stake returns stake times
+price, with no fees, commissions or other adjustments. A wager is only expected-value-positive if the true
 probability exceeds the break-even probability — and the true probability is not
 observable from price alone.
 
@@ -86,22 +87,24 @@ proof of realized profitability.
 
 ### Why raw implied probabilities may sum above 100%
 
-For a real bookmaker's market, the raw implied probabilities typically sum to
-**more than 1** (100%). This excess is the overround — the implied margin built
-into the quoted prices. It is not an error; it is structural. A "fair" set of
-prices with no implied margin would sum to exactly 1.
+Raw implied probabilities often sum to **more than 1** (100%). In a complete,
+consistently quoted market, the excess above 100% is called the overround. It may
+reflect the way prices are set; the arithmetic alone does not establish why it
+exists.
 
-### Why removing the implied margin requires an explicit normalization method
+### Why removing the overround requires an explicit normalization method
 
 Because the raw probabilities sum above 1, converting them into probabilities
-that sum to 1 requires **removing** the implied margin — and there is more than
-one way to do this (e.g. proportional normalization by dividing each by the book
-sum, or other margin-allocation methods). Different methods produce different
-"de-margined" probabilities. Therefore:
+that sum to 1 requires **removing** the overround — and there is more than one way
+to do this (e.g. proportional normalization by dividing each by the book sum, or
+other allocation methods). Different methods produce different normalized
+estimates. Therefore:
 
 - A normalized probability is only meaningful when the **method is named**.
-- LadybugBets must never present a de-margined probability without disclosing
-  the normalization method used.
+- LadybugBets must never present a normalized probability without disclosing the
+  normalization method used.
+- A normalized probability is a method's estimate under stated assumptions. It is
+  **not** the true probability, whichever method is used.
 
 The Probability Lab shows two named methods side by side, and prefers neither:
 
