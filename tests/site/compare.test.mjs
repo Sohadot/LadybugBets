@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CASES, CHOICES } from '../../site/assets/cases.js';
 import { compareRecords } from '../../site/assets/compare.js';
 import { renderPair } from '../../site/assets/ladybug.js';
+import { renderWrittenCases } from '../../site/assets/written.js';
 
 const [first, later] = CASES[0].records;
 const verdict = (a, b) => compareRecords(a, b).verdict;
@@ -73,6 +74,11 @@ test('rule links point to headings that exist', () => {
       .map((h) => h.replace(/^#+ /, '').toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-'));
     assert.ok(headings.includes(anchor), url);
   }
+});
+
+test('the page holds the written cases, word for word', () => {
+  const page = readFileSync(new URL('../../site/compare/index.html', import.meta.url), 'utf8');
+  assert.ok(page.includes(renderWrittenCases()));
 });
 
 test('the drawing describes itself and escapes text', () => {

@@ -33,8 +33,8 @@ regulatory status.
 **Pre-MVP / governed-contract stage.** This repository contains public
 foundational documentation, a vendor-neutral governance contract for source
 observations, and a static website with a self-contained Probability Lab
-([`site/`](site/)) and a comparison lesson. No database, data vendor, odds API, or ingestion pipeline has
-been built. It is **not** a live odds product or a production data system.
+([`site/`](site/)), a comparison lesson and an article. No database, data vendor,
+odds API, or ingestion pipeline has been built. It is **not** a live odds product or a production data system.
 
 ## Initial product surfaces (planned)
 
@@ -95,8 +95,11 @@ entered. Its results are calculations under
 ```
 python3 -m http.server --directory site              # preview
 python3 -m unittest discover -s tests -p "test_*.py"  # contracts and site
-node --test tests/site/*.test.mjs                     # Lab, lesson and drawing
+node --test tests/site/*.test.mjs                     # Lab, lesson, article and drawing
 ```
+
+`site/learn/` holds explanatory articles. `site/404.html` is the page for unknown
+addresses.
 
 `site/compare/` is a lesson built on invented records. It explains when two prices
 can be compared; it is not SpotBoard or Market Movement, and its records are not

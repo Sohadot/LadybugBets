@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Why implied probabilities add up to more than 100% | LadybugBets</title>
+<meta name="description" content="Why the implied probabilities in one complete market can total more than 100%, what the overround is, and why every way of removing it is a method, not the true probability.">
+<link rel="canonical" href="https://ladybugbets.com/learn/more-than-100-percent/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#142E50">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LadybugBets">
+<meta property="og:title" content="Why implied probabilities add up to more than 100% | LadybugBets">
+<meta property="og:description" content="Why the implied probabilities in one complete market can total more than 100%, what the overround is, and why every way of removing it is a method, not the true probability.">
+<meta property="og:url" content="https://ladybugbets.com/learn/more-than-100-percent/">
+<meta property="og:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why implied probabilities add up to more than 100% | LadybugBets">
+<meta name="twitter:description" content="Why the implied probabilities in one complete market can total more than 100%, what the overround is, and why every way of removing it is a method, not the true probability.">
+<meta name="twitter:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta name="twitter:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why implied probabilities add up to more than 100%","description":"Why the implied probabilities in one complete market can total more than 100%, what the overround is, and why every way of removing it is a method, not the true probability.","url":"https://ladybugbets.com/learn/more-than-100-percent/","mainEntityOfPage":"https://ladybugbets.com/learn/more-than-100-percent/","image":"https://ladybugbets.com/assets/brand/social-card.png","author":{"@type":"Organization","name":"Sohadot"},"publisher":{"@type":"Organization","name":"Sohadot"},"isAccessibleForFree":true,"inLanguage":"en"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="../../"><img src="../../assets/brand/favicon.svg" alt="" width="36" height="36">LadybugBets</a>
+<nav aria-label="Main">
+<a href="../../#spot">The Spot</a>
+<a href="../../probability/">Probability Lab</a>
+<a href="../../compare/">Compare</a>
+<a href="../../#limits">Limits</a>
+</nav>
+</div>
+</header>
+<main id="main" class="wrap article">
+<article>
+<h1>Why implied probabilities add up to more than 100%</h1>
+<p class="standfirst">Convert the prices for one complete market into implied probabilities and the total is often more than 100%. The excess has a name, the overround. It can be removed, but every way of removing it is a method with its own assumptions, and different methods give different answers. None of them gives you the true probability.</p>
+
+<h2>What is a price, before any calculation?</h2>
+<p>A price is a statement made by one source, about one outcome, at one moment: “this operator showed 2.10 for Outcome A at 14:58.” That is all it is. It is not a measurement of the event and not a promise that the price was correct or still available. The calculations are exact conditional on the stated prices; their interpretation depends on the reliability and comparability of those statements. Whether two such statements can be compared at all is the subject of a separate lesson, <a href="../../compare/">Two prices. Are they comparable?</a></p>
+<p>Take one invented three-way market, all quoted by one operator at the same moment:</p>
+<ul>
+<li>Outcome A: 2.10</li>
+<li>Outcome B: 3.40</li>
+<li>Outcome C: 3.60</li>
+</ul>
+
+<h2>How do you turn a price into an implied probability?</h2>
+<p>For a decimal price d, the implied probability is 1 / d.</p>
+<ul>
+<li>A: 1 / 2.10 = 47.62%</li>
+<li>B: 1 / 3.40 = 29.41%</li>
+<li>C: 1 / 3.60 = 27.78%</li>
+</ul>
+<p>The implied probability is also the break-even rate, under standard fixed-odds decimal settlement, where a winning stake returns stake times price and there are no fees, commissions or other adjustments: it is how often the outcome would need to happen for such a stake to come out even over many repetitions. It is a property of the price, not a reason to stake anything.</p>
+<p>You can <a href="../../probability/">convert decimal, fractional and American prices</a> and see each implied probability in the Probability Lab.</p>
+
+<h2>Why do the implied probabilities add up to more than 100%?</h2>
+<p>Add the three numbers and you get 104.81%. Exactly one of these outcomes will happen, so the chances of a complete set of outcomes must total 100%. The implied numbers total about 4.8 percentage points more than that.</p>
+<figure>
+<!-- Output of renderLadybug() in assets/ladybug.js; tests/site keeps the two in step. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-288 -290 576 580" role="img" aria-label="Ladybug with one spot per outcome"><g stroke="#96989A" stroke-width="1.5"><path d="M0 -234L0 -247"/><path d="M74.47 -229.2L76.33 -234.91"/><path d="M141.66 -194.97L145.18 -199.83"/><path d="M194.97 -141.66L199.83 -145.18"/><path d="M229.2 -74.47L234.91 -76.33"/><path d="M234 0L247 0"/><path d="M229.2 74.47L234.91 76.33"/><path d="M194.97 141.66L199.83 145.18"/><path d="M141.66 194.97L145.18 199.83"/><path d="M74.47 229.2L76.33 234.91"/><path d="M0 234L0 247"/><path d="M-74.47 229.2L-76.33 234.91"/><path d="M-141.66 194.97L-145.18 199.83"/><path d="M-194.97 141.66L-199.83 145.18"/><path d="M-229.2 74.47L-234.91 76.33"/><path d="M-234 0L-247 0"/><path d="M-229.2 -74.47L-234.91 -76.33"/><path d="M-194.97 -141.66L-199.83 -145.18"/><path d="M-141.66 -194.97L-145.18 -199.83"/><path d="M-74.47 -229.2L-76.33 -234.91"/></g><circle r="256" fill="none" stroke="#96989A" stroke-width="1.5" opacity=".6"/><g class="ring-arcs" fill="none" stroke="#142E50" stroke-width="9"><path pathLength="1" d="M4.83 -255.95A256 256 0 0 1 42.92 252.38"/><path pathLength="1" d="M33.38 253.81A256 256 0 0 1 -254.49 -27.79"/><path pathLength="1" d="M-253.26 -37.36A256 256 0 0 1 -4.83 -255.95"/></g><path class="ring-over" pathLength="1" fill="none" stroke="#C92535" stroke-width="9" d="M0 -271A271 271 0 0 1 80.64 -258.72"/><path d="M0 -286L0 -247" stroke="#142E50" stroke-width="2"/><path d="M131.16 169.09A214 214 0 0 1 -106.61 185.55" fill="none" stroke="#819B40" stroke-width="3" stroke-linecap="round"/><g fill="#819B40"><path transform="translate(97.15 190.68) rotate(191)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(63.57 204.34) rotate(304.72)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(28.15 212.14) rotate(210.44)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-8.07 213.85) rotate(324.16)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-44.05 209.42) rotate(229.88)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-78.78 198.97) rotate(343.6)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-106.61 185.55) rotate(299.88)" d="M0 0C-8 -7 -8 -18 0 -28C8 -18 8 -7 0 0Z"/></g><g fill="none" stroke="#142E50" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M134 -82C160 -84 178 -98 190 -128"/><path d="M134 -82C160 -84 178 -98 190 -128" transform="scale(-1 1)"/><path d="M160 26C188 20 206 32 214 62"/><path d="M160 26C188 20 206 32 214 62" transform="scale(-1 1)"/><path d="M122 122C150 130 164 148 160 180"/><path d="M122 122C150 130 164 148 160 180" transform="scale(-1 1)"/></g><g fill="none" stroke="#142E50" stroke-width="5" stroke-linecap="round"><path d="M17 -200C20 -218 32 -229 50 -230"/><path d="M17 -200C20 -218 32 -229 50 -230" transform="scale(-1 1)"/></g><g fill="#C92535"><circle cx="54" cy="-230" r="7.5"/><circle cx="-54" cy="-230" r="7.5"/></g><circle cx="0" cy="18" r="168" fill="#C92535"/><circle cx="0" cy="18" r="159" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".45"/><path d="M0 -96L-6 187L6 187Z" fill="#FFFFFF"/><g stroke="#142E50" stroke-width="1.5" opacity=".55"><path d="M78.22 12.14L250.3 -18.76"/><path d="M-65.27 84.72L-175.52 179.43"/><path d="M-62.61 -40.51L-135.56 -211.25"/></g><path d="M-36 -178C-36 -204 -20 -214 0 -214S36 -204 36 -178Z" fill="#142E50"/><path d="M-100 -116C-108 -158 -72 -186 0 -186S108 -158 100 -116C68 -98 34 -90 0 -90S-68 -98 -100 -116Z" fill="#142E50" stroke="#FFFFFF" stroke-width="5"/><g fill="#FFFFFF"><path d="M94 -126C96 -150 82 -166 58 -174C58 -152 70 -134 94 -126Z"/><path d="M94 -126C96 -150 82 -166 58 -174C58 -152 70 -134 94 -126Z" transform="scale(-1 1)"/></g><circle cx="78.22" cy="12.14" r="69.56" fill="#142E50"/><text x="78.22" y="16.31" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="34.78" font-weight="700">47.6%</text><text x="78.22" y="38.71" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="19.48" font-weight="500">A</text><circle cx="-65.27" cy="84.72" r="54.67" fill="#142E50"/><text x="-65.27" y="88" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="27.33" font-weight="700">29.4%</text><text x="-65.27" y="109.85" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="19" font-weight="500">B</text><circle cx="-62.61" cy="-40.51" r="53.13" fill="#142E50"/><text x="-62.61" y="-37.33" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="26.56" font-weight="700">27.8%</text><text x="-62.61" y="-15.48" text-anchor="middle" fill="#FFFFFF" font-family="'Hanken Grotesk', sans-serif" font-size="19" font-weight="500">C</text></svg>
+<figcaption>Each spot’s area is one implied probability. The ring lays them end to end: one full turn is 100%, and the red stretch beyond it is the excess.</figcaption>
+</figure>
+<p>The total, 104.81%, is called the book sum (or book percentage). In a complete, consistently quoted market, the excess over 100%, here 4.81 points, is called the overround. It may reflect the way prices are set; the arithmetic alone does not establish why it exists.</p>
+
+<h2>When does the overround mean anything?</h2>
+<p>The overround is conditional. The sum means something only if all of these hold:</p>
+<ul>
+<li>the outcomes are complete: every possible result is listed;</li>
+<li>they are mutually exclusive: only one of them can happen;</li>
+<li>all prices come from one source at one time.</li>
+</ul>
+<p>Mix two operators or two moments, or leave an outcome out, and the total can come out above or below 100% for reasons that have nothing to do with how one set of prices was made. A calculator cannot check these conditions for you; you have to know them about your data.</p>
+<p>The overround is also a property of the quoted prices, not a measure of what an operator earns. Realized results depend on who stakes what, on which outcome, under which limits. None of that is visible in the prices.</p>
+
+<h2>How do you remove the overround?</h2>
+<p>To get numbers that total exactly 100%, the 4.81 points must be taken out. The question is from where. This is often called margin removal or normalization. Here are three published methods, applied to the same three prices:</p>
+<ul>
+<li><strong>Proportional:</strong> divide each implied probability by the book sum, so every outcome loses the same share.</li>
+<li><strong>Power:</strong> raise each implied probability to one common exponent k, chosen so the results total 100% (here k is about 1.046). Less likely outcomes lose a larger share.</li>
+<li><strong>Shin:</strong> a model that assumes part of the excess reflects the price-setter’s protection against better-informed customers.</li>
+</ul>
+<table>
+<thead><tr><th scope="col">Outcome</th><th scope="col">As priced</th><th scope="col">Proportional</th><th scope="col">Power</th><th scope="col">Shin</th></tr></thead>
+<tbody>
+<tr><th scope="row">Outcome A</th><td data-label="As priced">47.62%</td><td data-label="Proportional">45.43%</td><td data-label="Power">46.02%</td><td data-label="Shin">45.87%</td></tr>
+<tr><th scope="row">Outcome B</th><td data-label="As priced">29.41%</td><td data-label="Proportional">28.06%</td><td data-label="Power">27.80%</td><td data-label="Shin">27.87%</td></tr>
+<tr><th scope="row">Outcome C</th><td data-label="As priced">27.78%</td><td data-label="Proportional">26.50%</td><td data-label="Power">26.18%</td><td data-label="Shin">26.26%</td></tr>
+</tbody>
+</table>
+<p class="key">Figures are rounded to two decimal places, so a method’s results may total 99.99% or 100.01%; the unrounded values total 100%.</p>
+<p>All three are correct arithmetic. They disagree because they rest on different assumptions about how the excess is spread. Many free tools show several of these methods side by side, which is good practice. The Probability Lab lets you <a href="../../probability/">try the proportional and power methods on your own prices</a>; the Shin figures in this article were calculated separately for illustration and are not part of the Lab.</p>
+
+<h2>Is a normalized probability the true probability?</h2>
+<p>No. Labels such as “fair odds” can describe a method’s normalized estimate, not establish the true probability. What you actually have is a conditional sentence: “If these prices are complete, mutually exclusive and simultaneous, then, under the proportional method, Outcome A comes to 45.43%.” Drop any part of that sentence and the number starts to say something it cannot support.</p>
+<p>Two small examples show why.</p>
+<p><strong>Example 1, two even outcomes.</strong> An operator quotes 1.90 for each of two outcomes. Each implies 52.63%; the book sum is 105.26%. Every method above gives 50% and 50%. The methods agree, but agreement is not truth: they agree only because the prices are symmetric, and the prices themselves are a source’s statement, not knowledge of the event.</p>
+<p><strong>Example 2, a favourite and an outsider.</strong> An operator quotes 1.25 and 4.00. These imply 80% and 25%; the book sum is 105%. Proportional gives 76.19% and 23.81%. Power gives 78.24% and 21.76%. Shin gives 77.50% and 22.50%. The gap between methods is now more than two points on each outcome. Nothing in the prices tells you which method describes how these prices were actually set.</p>
+
+<h2>Which margin-removal method is right?</h2>
+<p>Researchers compare methods by checking their numbers against the results of many past events; Štrumbelj (2014), for example, studied how probability forecasts can be derived from betting odds. In another study, Clarke, Kovalchik and Ingram (2017) reported that, on three large historical datasets, the power method did consistently better than the proportional method and at least as well as Shin’s method. Findings like this are useful, and they have limits:</p>
+<ul>
+<li>They describe averages over many events in particular data. They do not say a method is right for the next single event.</li>
+<li>Agreement with past frequencies (calibration) is one measure of quality, not the only one. Proper scoring rules assess probabilistic forecasts; calibration and sharpness are complementary aspects of forecast quality (Gneiting and Raftery, 2007). Results also depend on the measure, the sport and the period studied.</li>
+<li>A single result cannot settle which number was right. If Outcome C happens, that does not show that 26% was wrong.</li>
+</ul>
+<p>So methods can be compared on evidence, under stated measures, across many cases. For one market at one moment, the choice remains an assumption, and it should be named.</p>
+
+<h2>What can these numbers tell you, and what can they not?</h2>
+<p>They can tell you what each price implies on its own; how far the set of prices exceeds 100%, if the market is complete and simultaneous; and what a named method produces when it removes that excess.</p>
+<p>They cannot tell you what will happen, whether any price was correct, what an operator earns, or which method matches how the prices were actually made.</p>
+<p>This is the edge of a price: the point where it stops speaking. The home page explains <a href="../../">how LadybugBets separates what was observed, what can be calculated and what stays uncertain</a>.</p>
+
+<h2>Check your understanding</h2>
+<p>An operator quotes 1.50 and 2.60, at the same moment, for the only two possible outcomes of an event.</p>
+<ol type="a">
+<li>What is the book sum, and what is the overround?</li>
+<li>Someone says: “Remove the overround and you get the true probability of the first outcome.” What is wrong with that sentence?</li>
+</ol>
+<details>
+<summary>Show the answer</summary>
+<ol type="a">
+<li>1/1.50 = 66.67% and 1/2.60 = 38.46%. The book sum is 105.13% and the overround is 5.13 points. That reading holds only because the two outcomes are complete, mutually exclusive and quoted together.</li>
+<li>Removing the overround gives a method’s estimate, not the true probability. The proportional method gives 63.41% for the first outcome; other methods give other numbers. The sentence should name the method and the conditions.</li>
+</ol>
+</details>
+
+<h2>Sources</h2>
+<ul class="sources">
+<li>Clarke, S., Kovalchik, S. and Ingram, M. (2017). Adjusting bookmaker’s odds to allow for overround. <cite>American Journal of Sports Science</cite>, 5(6), 45–49. <a href="https://doi.org/10.11648/j.ajss.20170506.12">https://doi.org/10.11648/j.ajss.20170506.12</a></li>
+<li>Shin, H. S. (1993). Measuring the incidence of insider trading in a market for state-contingent claims. <cite>The Economic Journal</cite>, 103(420), 1141–1153. <a href="https://doi.org/10.2307/2234240">https://doi.org/10.2307/2234240</a></li>
+<li>Štrumbelj, E. (2014). On determining probability forecasts from betting odds. <cite>International Journal of Forecasting</cite>, 30(4), 934–943. <a href="https://doi.org/10.1016/j.ijforecast.2014.02.008">https://doi.org/10.1016/j.ijforecast.2014.02.008</a></li>
+<li>Gneiting, T. and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <cite>Journal of the American Statistical Association</cite>, 102(477), 359–378. <a href="https://doi.org/10.1198/016214506000001437">https://doi.org/10.1198/016214506000001437</a></li>
+<li><a href="https://github.com/Sohadot/LadybugBets/blob/main/docs/METHODOLOGY.md">LadybugBets methodology</a></li>
+</ul>
+
+<h2>About this page</h2>
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice, and nothing here is a reason to place a bet. Gambling involves financial risk; follow the laws and age limits where you live. All prices on this page are invented for teaching.</p>
+</article>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div>
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice. Gambling involves financial risk; follow the law and age limits where you live.</p>
+<p>LadybugBets is owned and developed by Sohadot. Institutional and strategic inquiries: <a href="mailto:agent@sohadot.com">agent@sohadot.com</a></p>
+</div>
+<nav aria-label="Footer">
+<a href="../../probability/">Probability Lab</a>
+<a href="../../compare/">Compare</a>
+<a href="./">Why more than 100%</a>
+<a href="../../#limits">Limits</a>
+<a href="https://github.com/Sohadot/LadybugBets">Method and governance on GitHub</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

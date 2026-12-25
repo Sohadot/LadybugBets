@@ -16,7 +16,7 @@ const SPOT_SCALE = 0.6; // spot radius at 100%, as a share of the shell radius
 const TAU = Math.PI * 2;
 
 const n = (value) => Number(value.toFixed(2));
-const escapeXml = (text) =>
+export const escapeXml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const at = (turn, radius) => [Math.sin(turn * TAU) * radius, -Math.cos(turn * TAU) * radius];
 

@@ -14,7 +14,9 @@ from urllib.parse import urlparse
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
 ORIGIN = "https://ladybugbets.com"
 PAGES = {"index.html": "/", "probability/index.html": "/probability/",
-         "compare/index.html": "/compare/"}
+         "compare/index.html": "/compare/",
+         "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/"}
+NOT_FOUND = "404.html"
 
 
 class Page(HTMLParser):
@@ -35,7 +37,7 @@ class Page(HTMLParser):
 
 class SiteTests(unittest.TestCase):
     def setUp(self):
-        self.pages = {path: Page(path) for path in PAGES}
+        self.pages = {path: Page(path) for path in [*PAGES, NOT_FOUND]}
 
     def test_discovery_metadata(self):
         for path, route in PAGES.items():
@@ -55,7 +57,8 @@ class SiteTests(unittest.TestCase):
                 if not target or urlparse(target).scheme:
                     continue
                 file, _, fragment = target.partition("#")
-                full = os.path.normpath(os.path.join(SITE, os.path.dirname(path), file)) if file else os.path.join(SITE, path)
+                base = SITE if file.startswith("/") else os.path.join(SITE, os.path.dirname(path))
+                full = os.path.normpath(os.path.join(base, file.lstrip("/"))) if file else os.path.join(SITE, path)
                 if os.path.isdir(full):
                     full = os.path.join(full, "index.html")
                 self.assertTrue(os.path.isfile(full), f"{path}: {target}")
@@ -77,6 +80,36 @@ class SiteTests(unittest.TestCase):
         with open(os.path.join(SITE, "sitemap.xml"), encoding="utf-8") as handle:
             self.assertEqual(set(re.findall(r"<loc>(.*?)</loc>", handle.read())),
                              {ORIGIN + route for route in PAGES.values()})
+
+    def test_titles_and_descriptions_are_unique(self):
+        titles = [re.search(r"<title>(.*?)</title>", p.source)[1] for p in self.pages.values()]
+        self.assertEqual(len(set(titles)), len(titles))
+        for path in PAGES:
+            page = self.pages[path]
+            title = re.search(r"<title>(.*?)</title>", page.source)[1]
+            self.assertEqual(page.meta("og:title") + page.meta("twitter:title"), [title, title])
+        self.assertEqual(len({p.meta("description")[0] for k, p in self.pages.items() if k in PAGES}), len(PAGES))
+
+    def test_every_page_is_linked_from_the_text_of_another(self):
+        linked = set()
+        for path in PAGES:
+            main = self.pages[path].source.split("<main", 1)[1].split("</main>", 1)[0]
+            for target in re.findall(r'href="([^"#:]+)[#"]', main):
+                linked.add(os.path.normpath(os.path.join("/", os.path.dirname(path), target)))
+        self.assertEqual(linked, {os.path.normpath(route) for route in PAGES.values()})
+
+    def test_every_html_file_is_known(self):
+        found = {os.path.relpath(os.path.join(d, n), SITE)
+                 for d, _, names in os.walk(SITE) for n in names if n.endswith(".html")}
+        self.assertEqual(found, {*PAGES, NOT_FOUND})
+
+    def test_not_found_page_works_at_any_depth_and_stays_out_of_search(self):
+        page = self.pages[NOT_FOUND]
+        self.assertEqual(page.meta("robots"), ["noindex"])
+        for _, attrs in page.tags:
+            target = attrs.get("href") or attrs.get("src")
+            if target and not urlparse(target).scheme:
+                self.assertTrue(target.startswith(("/", "#")), target)
 
     def test_social_card_is_1200_by_630(self):
         with open(os.path.join(SITE, "assets", "brand", "social-card.png"), "rb") as handle:
