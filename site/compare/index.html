@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Two prices: a change over time, or a disagreement? | LadybugBets</title>
+<meta name="description" content="Five fictional pairs of price records show when two prices can be compared, and what the difference means: movement, disagreement, repetition, missing time or conflict.">
+<link rel="canonical" href="https://ladybugbets.com/compare/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#142E50">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LadybugBets">
+<meta property="og:title" content="Two prices: a change over time, or a disagreement? | LadybugBets">
+<meta property="og:description" content="Five fictional pairs of price records show when two prices can be compared, and what the difference means: movement, disagreement, repetition, missing time or conflict.">
+<meta property="og:url" content="https://ladybugbets.com/compare/">
+<meta property="og:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Two prices: a change over time, or a disagreement? | LadybugBets">
+<meta name="twitter:description" content="Five fictional pairs of price records show when two prices can be compared, and what the difference means: movement, disagreement, repetition, missing time or conflict.">
+<meta name="twitter:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta name="twitter:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Two prices. Are they comparable?","url":"https://ladybugbets.com/compare/","learningResourceType":"Interactive lesson","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<script type="module" src="../assets/lesson.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="../"><img src="../assets/brand/favicon.svg" alt="" width="36" height="36">LadybugBets</a>
+<nav aria-label="Main">
+<a href="../#spot">The Spot</a>
+<a href="../probability/">Probability Lab</a>
+<a href="./" aria-current="page">Compare</a>
+<a href="../#limits">Limits</a>
+</nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="lab-title">
+<h1>Two prices. Are they comparable?</h1>
+<p>When two prices differ, the difference can mean several things. Read each pair of records, decide what it shows, then check the reasoning.</p>
+<p class="origin-note">Every record here is invented for teaching. None is a real market, operator or provider.</p>
+</div>
+<noscript><p>The five cases need JavaScript. The questions they teach are written out below.</p></noscript>
+
+<div id="lesson" hidden>
+<nav aria-label="Cases"><ol id="cases" class="cases">
+<li><a id="case-1" href="#case-1" aria-label="Case 1">1</a></li>
+<li><a id="case-2" href="#case-2" aria-label="Case 2">2</a></li>
+<li><a id="case-3" href="#case-3" aria-label="Case 3">3</a></li>
+<li><a id="case-4" href="#case-4" aria-label="Case 4">4</a></li>
+<li><a id="case-5" href="#case-5" aria-label="Case 5">5</a></li>
+</ol></nav>
+<div class="bench">
+<div>
+<h2 id="case-title" class="case-title" tabindex="-1"></h2>
+<p class="hint">Violet v Marigold, match result. <span id="case-id"></span>.</p>
+<table class="records">
+<thead><tr><th scope="col">Fact</th><th scope="col">Record 1</th><th scope="col">Record 2</th></tr></thead>
+<tbody id="facts"></tbody>
+</table>
+<div role="group" aria-labelledby="question">
+<h3 id="question">What does the difference show?</h3>
+<div id="choices" class="choices"></div>
+</div>
+</div>
+<div class="reading">
+<div id="pair"></div>
+<p class="key" id="pair-key"></p>
+</div>
+</div>
+<section id="answer" class="answer-block" aria-labelledby="answer-title" hidden>
+<p id="response" class="response"></p>
+<h2 id="answer-title" tabindex="-1"></h2>
+<div class="layers">
+<div><h3>What was seen</h3><p id="seen"></p></div>
+<div><h3>What can be calculated</h3><p id="calculated"></p></div>
+<div><h3>What stays unknown</h3><p id="unknown"></p></div>
+</div>
+<p class="rule"><strong id="rule"></strong> <a id="source"></a></p>
+<p><a class="button" id="next"></a></p>
+</section>
+</div>
+
+<section class="table-block section">
+<h2>Before you compare two prices</h2>
+<div class="explain">
+<div><h3>Is it the same question?</h3><p>Event, market and outcome must all match. A price on a home win cannot show that the price on a draw has moved.</p></div>
+<div><h3>Who showed each price?</h3><p>Find the operator behind the name. One operator can appear under several names, and several providers can repeat one operator.</p></div>
+<div><h3>When did each price apply?</h3><p>Use the time given by the source. The time a record arrived is a different fact, and it cannot take its place.</p></div>
+<div><h3>Do the records contradict each other?</h3><p>If one provider gives two prices for the same moment, keep both and compare neither. An average would hide the problem.</p></div>
+</div>
+<p class="closing">What did you see, what did you calculate, and what can you not know?</p>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div>
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice. Gambling involves financial risk; follow the law and age limits where you live.</p>
+<p>LadybugBets is owned and developed by Sohadot. Institutional and strategic inquiries: <a href="mailto:agent@sohadot.com">agent@sohadot.com</a></p>
+</div>
+<nav aria-label="Footer">
+<a href="../probability/">Probability Lab</a>
+<a href="./">Compare</a>
+<a href="../#limits">Limits</a>
+<a href="https://github.com/Sohadot/LadybugBets">Method and governance on GitHub</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

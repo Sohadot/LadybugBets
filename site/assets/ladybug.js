@@ -177,3 +177,39 @@ export function renderLadybug(outcomes, title, { labels = true } = {}) {
   lines += '</g>';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-288 -290 576 580" role="img" aria-label="${escapeXml(title)}">${ring(probabilities)}${sprig()}${shell()}${lines}${head()}${marks}</svg>`;
 }
+
+// Two records as two wings. Mirrored spots hold the same fact from each record,
+// so a comparison becomes a test of symmetry. Spot size carries no meaning here.
+const PAIR_SPOTS = [[52, -42], [100, 38], [54, 118]];
+const PAIR_RADIUS = 41;
+
+/**
+ * facts: three { label, values: [first, second] }, a null value meaning "not given".
+ * revealed: mark which pairs differ.
+ */
+export function renderPair(facts, revealed) {
+  const { navy, white } = COLORS;
+  let marks = '';
+  const spoken = facts.map(({ label, values }, i) => {
+    const differs = values[0] !== values[1] && !values.includes(null);
+    values.forEach((value, side) => {
+      const x = PAIR_SPOTS[i][0] * (side === 0 ? -1 : 1);
+      const y = PAIR_SPOTS[i][1];
+      const missing = value === null;
+      const light = revealed && differs;
+      const ink = light ? navy : white;
+      marks += missing
+        ? `<circle cx="${x}" cy="${y}" r="${PAIR_RADIUS - 2}" fill="none" stroke="${white}" stroke-width="3" stroke-dasharray="7 6"/>`
+        : `<circle cx="${x}" cy="${y}" r="${PAIR_RADIUS}" fill="${light ? white : navy}"/>`;
+      const text = missing ? 'none' : String(value);
+      const size = text.length > 6 ? 17 : 22;
+      const common = `x="${x}" text-anchor="middle" fill="${ink}" font-family="'Hanken Grotesk', sans-serif"`;
+      marks += `<text ${common} y="${y + 3}" font-size="${size}" font-weight="700">${escapeXml(text)}</text>` +
+        `<text ${common} y="${y + 21}" font-size="14.5" font-weight="500">${escapeXml(label)}</text>`;
+    });
+    const read = values.map((v) => (v === null ? 'not given' : v));
+    const state = !revealed ? '' : values.includes(null) ? ' (missing)' : differs ? ' (different)' : ' (same)';
+    return `${label} ${read.join(' and ')}${state}`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 490" role="img" aria-label="${escapeXml(`Ladybug with one record on each wing: ${spoken.join(', ')}`)}">${sprig()}${shell()}${head()}${marks}</svg>`;
+}
