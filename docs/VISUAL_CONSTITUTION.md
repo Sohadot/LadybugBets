@@ -4,7 +4,8 @@
 
 **Status:** in force by Founder directive, 2026-12-25 (DEC-022). It consolidates
 Coordination Hub entries GM-20261225-LADYBUGBETS-VIS-001 and its corrective
-addendum VIS-002. Where the two differ, VIS-002 prevails.
+addendum VIS-002, with the clarifications in VIS-003. Where VIS-001 and VIS-002
+differ, VIS-002 prevails.
 
 It applies to every person and AI agent who designs, writes or builds for
 LadybugBets. It adds no approval step of its own.
@@ -55,10 +56,23 @@ An encoding belongs to the drawings that declare it. In the calibration and
 comparison drawings, for example, spot size means nothing. A new drawing states
 its own encoding.
 
+### The social card
+
+The card (`site/assets/brand/social-card-v2.png`) is a conceptual drawing.
+
+- Its six spots stand for the six Spot classes ratified in DEC-003: Price,
+  Movement, Probability, Consensus, Closing and Personal. They do not claim six
+  working features or six equal probabilities.
+- The spots are equal and, with the wings closed, evenly spaced, so that no class
+  outranks another. That is a choice for this card, not a rule for other drawings.
+- The red arc is the wings' opening carried out to the ring. It is not an overround.
+
 ### Keeping them apart
 
-- In a conceptual drawing, spots are equal in size, and no numbers or labels
-  suggest a reading.
+- A conceptual drawing may use meaningful labels. It must not use numbers or
+  labels that suggest a measurement it does not make.
+- Spot size in a conceptual drawing is a design choice. Where sizes differ, the
+  drawing must not suggest probabilities or other values.
 - A conceptual red arc sits within the ring's own circle. A quantitative
   overround continues outside a complete ring. Neither may be drawn as the other.
 
@@ -104,4 +118,4 @@ Founder approval.
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-25 | First version, from VIS-001 and VIS-002 |
+| 1.0 | 2026-12-25 | First version, from VIS-001, VIS-002 and VIS-003 |

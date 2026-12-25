@@ -4,6 +4,7 @@ Run:
     python -m unittest discover -s tests -p "test_*.py"
 """
 
+import json
 import os
 import re
 import struct
@@ -18,6 +19,7 @@ PAGES = {"index.html": "/", "probability/index.html": "/probability/",
          "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/",
          "learn/one-outcome-and-calibration/index.html": "/learn/one-outcome-and-calibration/"}
 NOT_FOUND = "404.html"
+SOCIAL_CARD = "/assets/brand/social-card-v2.png"
 
 
 class Page(HTMLParser):
@@ -119,9 +121,30 @@ class SiteTests(unittest.TestCase):
             with open(os.path.join(root, name), encoding="utf-8") as handle:
                 self.assertIn("VISUAL_CONSTITUTION.md", handle.read(), name)
 
-    def test_social_card_is_1200_by_630(self):
-        with open(os.path.join(SITE, "assets", "brand", "social-card.png"), "rb") as handle:
-            self.assertEqual(struct.unpack(">II", handle.read(24)[16:24]), (1200, 630))
+    def test_social_card_is_a_1200_by_630_png(self):
+        with open(os.path.join(SITE, *SOCIAL_CARD.split("/")), "rb") as handle:
+            header = handle.read(24)
+        self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", header[16:24]), (1200, 630))
+
+    def test_every_page_describes_the_same_social_card(self):
+        for path in PAGES:
+            page = self.pages[path]
+            for key, expected in (("og:image", ORIGIN + SOCIAL_CARD), ("twitter:image", ORIGIN + SOCIAL_CARD),
+                                  ("og:image:type", "image/png"), ("og:image:width", "1200"),
+                                  ("og:image:height", "630")):
+                self.assertEqual(page.meta(key), [expected], (path, key))
+            alt = page.meta("og:image:alt")
+            self.assertEqual(alt, page.meta("twitter:image:alt"), path)
+            self.assertEqual(alt, self.pages["index.html"].meta("og:image:alt"), path)
+            for text in ("LadybugBets.com", "Spot the Edge.", "Uncertainty is inevitable.", "Understanding is not."):
+                self.assertIn(text, alt[0])
+
+    def test_structured_data_uses_the_social_card(self):
+        for path in PAGES:
+            blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.pages[path].source, re.S)
+            images = [data["image"] for data in map(json.loads, blocks) if "image" in data]
+            self.assertEqual(images, [ORIGIN + SOCIAL_CARD] if path.startswith("learn/") else [], path)
 
 
 if __name__ == "__main__":
