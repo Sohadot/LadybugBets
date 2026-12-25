@@ -13,7 +13,8 @@ from urllib.parse import urlparse
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
 ORIGIN = "https://ladybugbets.com"
-PAGES = {"index.html": "/", "probability/index.html": "/probability/"}
+PAGES = {"index.html": "/", "probability/index.html": "/probability/",
+         "compare/index.html": "/compare/"}
 
 
 class Page(HTMLParser):
@@ -68,7 +69,7 @@ class SiteTests(unittest.TestCase):
             for tag, attrs in page.tags:
                 if tag in ("script", "img", "iframe") and attrs.get("src"):
                     self.assertFalse(urlparse(attrs["src"]).netloc, path)
-        for name in ("odds.js", "ladybug.js", "share.js", "lab.js"):
+        for name in sorted(n for n in os.listdir(os.path.join(SITE, "assets")) if n.endswith(".js")):
             with open(os.path.join(SITE, "assets", name), encoding="utf-8") as handle:
                 self.assertIsNone(re.search(r"\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie", handle.read()), name)
 
