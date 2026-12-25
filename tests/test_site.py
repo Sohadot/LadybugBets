@@ -15,7 +15,8 @@ SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 ORIGIN = "https://ladybugbets.com"
 PAGES = {"index.html": "/", "probability/index.html": "/probability/",
          "compare/index.html": "/compare/",
-         "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/"}
+         "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/",
+         "learn/one-outcome-and-calibration/index.html": "/learn/one-outcome-and-calibration/"}
 NOT_FOUND = "404.html"
 
 

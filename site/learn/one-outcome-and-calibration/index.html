@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Can one outcome prove a probability wrong? Calibration explained | LadybugBets</title>
+<meta name="description" content="A 70% chance is not a promise. Why one result rarely settles whether a probability was right, what calibration and the Brier score measure across many cases, and what they still leave open.">
+<link rel="canonical" href="https://ladybugbets.com/learn/one-outcome-and-calibration/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#142E50">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LadybugBets">
+<meta property="og:title" content="Can one outcome prove a probability wrong? Calibration explained | LadybugBets">
+<meta property="og:description" content="A 70% chance is not a promise. Why one result rarely settles whether a probability was right, what calibration and the Brier score measure across many cases, and what they still leave open.">
+<meta property="og:url" content="https://ladybugbets.com/learn/one-outcome-and-calibration/">
+<meta property="og:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can one outcome prove a probability wrong? Calibration explained | LadybugBets">
+<meta name="twitter:description" content="A 70% chance is not a promise. Why one result rarely settles whether a probability was right, what calibration and the Brier score measure across many cases, and what they still leave open.">
+<meta name="twitter:image" content="https://ladybugbets.com/assets/brand/social-card.png">
+<meta name="twitter:image:alt" content="A geometric ladybug with three navy spots inside a measuring ring, beside the words LadybugBets.com, Spot the Edge.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can one outcome show that a probability was wrong?","description":"A 70% chance is not a promise. Why one result rarely settles whether a probability was right, what calibration and the Brier score measure across many cases, and what they still leave open.","url":"https://ladybugbets.com/learn/one-outcome-and-calibration/","mainEntityOfPage":"https://ladybugbets.com/learn/one-outcome-and-calibration/","image":"https://ladybugbets.com/assets/brand/social-card.png","author":{"@type":"Organization","name":"Sohadot"},"publisher":{"@type":"Organization","name":"Sohadot"},"isAccessibleForFree":true,"inLanguage":"en"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="../../"><img src="../../assets/brand/favicon.svg" alt="" width="36" height="36">LadybugBets</a>
+<nav aria-label="Main">
+<a href="../../#spot">The Spot</a>
+<a href="../../probability/">Probability Lab</a>
+<a href="../../compare/">Compare</a>
+<a href="../../#limits">Limits</a>
+</nav>
+</div>
+</header>
+<main id="main" class="wrap article">
+<article>
+<h1>Can one outcome show that a probability was wrong?</h1>
+<p class="standfirst">Something was given a 30% chance, and it happened. Was the 70% on the other side wrong? One result can be scored, and it can count against a claim, but on its own it rarely shows whether a probability was right. Checking a probability needs many comparable cases, and even then the answer has more than one part.</p>
+
+<h2>What does “a 70% chance” actually say?</h2>
+<p>A probability can be read in more than one way: as a long-run frequency, as a degree of belief, or as a property of a situation. Philosophers have long debated these readings, and none is accepted as the single correct one (Hájek, Stanford Encyclopedia of Philosophy).</p>
+<p>For judging forecasts, one reading is especially useful. If a forecaster is well calibrated over many comparable cases, then about 7 in 10 of the events they call 70% will happen. That is a statement about a collection of forecasts, under a condition. It is not a definition of every probability, and it is not a promise about the next event.</p>
+<p>The same caution applies to numbers taken from prices. An implied probability is a statement under stated conditions, and the figure you get after removing the overround depends on the method you choose, as <a href="../more-than-100-percent/">Why implied probabilities add up to more than 100%</a> explains. You can see <a href="../../probability/">how prices turn into implied probabilities</a> in the Probability Lab.</p>
+
+<h2>The unlikely outcome happened. Was the probability wrong?</h2>
+<p>Usually you cannot tell from that one result. A 70% forecast leaves room for the event not to happen about 3 times in 10. If it fails once, that is what 70% allows. The same failure could follow a careful 70% or a careless one, and one outcome cannot separate them.</p>
+<p>This does not mean the outcome says nothing. It can be scored, as the next sections show, and a run of results can count against a claim. What one ordinary outcome cannot do is establish that a non-extreme probability was correct or incorrect, or show whether a forecaster is calibrated over the long run. Headlines that say “the odds were wrong” after a single result usually claim more than that one result can support.</p>
+
+<h2>What about 0% and 100%?</h2>
+<p>Exact certainties are different. A forecast of exactly 0%, when it asserts that the event cannot happen, is contradicted outright if the event happens, not just scored badly. The same holds for an exact 100% that asserts certainty, when the event does not happen. This is about forecasts that make such claims: in mathematics, an event with probability zero is not always logically impossible.</p>
+<p>One caution: a probability rounded to “0%” or “100%” on a page may stand for 0.3% or 99.6%; a rounded figure is not an exact certainty, and it should not be read as one.</p>
+
+<h2>So how can a probability be checked at all?</h2>
+<p>Long-run calibration is assessed across many comparable cases. Calibration means agreement between stated probabilities and observed frequencies: group the forecasts by the probability they gave, then compare each group with how often its events happened. If the events called 70% happened about 70% of the time, and so on for each group, the forecasts are well calibrated (Dawid, 1982).</p>
+<p>Two conditions matter. The forecasts must be recorded before the outcomes are known, and the cases in a group must be comparable, not a mixture chosen afterwards. The same idea runs through the lesson <a href="../../compare/">Two prices. Are they comparable?</a> Records have to be comparable before a comparison means anything. That lesson does not test calibration; it shows why comparability comes first.</p>
+
+<h2>What does the Brier score measure?</h2>
+<p>The Brier score turns forecasts and outcomes into one number. For a yes-or-no event, write the forecast as a probability p and the outcome as y, where y is 1 if the event happened and 0 if it did not. The score for one forecast is (p − y)², and the score for a set is the average. Lower is better (Brier, 1950).</p>
+<p>A note on conventions: Brier’s original paper sums the squared differences over every category, so for a yes-or-no event its value is twice the one used here. Scores are only comparable when they use the same convention.</p>
+<p><strong>Example 1, one event (invented).</strong> Forecaster A says 70%, and the event does not happen: (0.7 − 0)² = 0.49. Forecaster B said 50% for the same event: (0.5 − 0)² = 0.25. On this one case, the vaguer forecast scores better. That shows why one case decides very little.</p>
+<p><strong>Example 2, ten events (invented).</strong> Forecaster A says 70% for each of ten events; seven happen and three do not. A’s average score is (7 × 0.3² + 3 × 0.7²) ÷ 10 = 0.21. Forecaster B, who says 50% every time, scores 0.25. In these invented numbers, A’s 70% matched what happened, and A scored better. Ten cases are still far too few to show that A is calibrated in general.</p>
+<figure>
+<!-- Output of renderTally() in assets/ladybug.js; tests/site keeps the two in step. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 490" role="img" aria-label="Ladybug with ten spots, one per event: seven filled for the events that happened, three open for those that did not"><path d="M131.16 169.09A214 214 0 0 1 -106.61 185.55" fill="none" stroke="#819B40" stroke-width="3" stroke-linecap="round"/><g fill="#819B40"><path transform="translate(97.15 190.68) rotate(191)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(63.57 204.34) rotate(304.72)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(28.15 212.14) rotate(210.44)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-8.07 213.85) rotate(324.16)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-44.05 209.42) rotate(229.88)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-78.78 198.97) rotate(343.6)" d="M0 0C-9 -8 -9 -20 0 -31C9 -20 9 -8 0 0Z"/><path transform="translate(-106.61 185.55) rotate(299.88)" d="M0 0C-8 -7 -8 -18 0 -28C8 -18 8 -7 0 0Z"/></g><g fill="none" stroke="#142E50" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M134 -82C160 -84 178 -98 190 -128"/><path d="M134 -82C160 -84 178 -98 190 -128" transform="scale(-1 1)"/><path d="M160 26C188 20 206 32 214 62"/><path d="M160 26C188 20 206 32 214 62" transform="scale(-1 1)"/><path d="M122 122C150 130 164 148 160 180"/><path d="M122 122C150 130 164 148 160 180" transform="scale(-1 1)"/></g><g fill="none" stroke="#142E50" stroke-width="5" stroke-linecap="round"><path d="M17 -200C20 -218 32 -229 50 -230"/><path d="M17 -200C20 -218 32 -229 50 -230" transform="scale(-1 1)"/></g><g fill="#C92535"><circle cx="54" cy="-230" r="7.5"/><circle cx="-54" cy="-230" r="7.5"/></g><circle cx="0" cy="18" r="168" fill="#C92535"/><circle cx="0" cy="18" r="159" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".45"/><path d="M0 -96L-6 187L6 187Z" fill="#FFFFFF"/><path d="M-36 -178C-36 -204 -20 -214 0 -214S36 -204 36 -178Z" fill="#142E50"/><path d="M-100 -116C-108 -158 -72 -186 0 -186S108 -158 100 -116C68 -98 34 -90 0 -90S-68 -98 -100 -116Z" fill="#142E50" stroke="#FFFFFF" stroke-width="5"/><g fill="#FFFFFF"><path d="M94 -126C96 -150 82 -166 58 -174C58 -152 70 -134 94 -126Z"/><path d="M94 -126C96 -150 82 -166 58 -174C58 -152 70 -134 94 -126Z" transform="scale(-1 1)"/></g><circle cx="-46" cy="-44" r="27" fill="#142E50"/><circle cx="46" cy="-44" r="27" fill="#142E50"/><circle cx="-104" cy="-14" r="27" fill="#142E50"/><circle cx="104" cy="-14" r="25" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="-46" cy="28" r="27" fill="#142E50"/><circle cx="46" cy="28" r="27" fill="#142E50"/><circle cx="-108" cy="58" r="25" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="108" cy="58" r="27" fill="#142E50"/><circle cx="-54" cy="102" r="27" fill="#142E50"/><circle cx="54" cy="102" r="25" fill="none" stroke="#FFFFFF" stroke-width="4"/></svg>
+<figcaption>Example 2 as a ladybug: one spot per event, filled if it happened and open if it did not. A had said 70% for every spot. An open spot on its own looks like a mistake; seven in ten only shows in the whole pattern.</figcaption>
+</figure>
+
+<h2>Is a well-calibrated probability a good one?</h2>
+<p>Not on its own. Calibration is one aspect of forecast quality; others matter too (Gneiting, Balabdaoui and Raftery, 2007; Gneiting and Raftery, 2007). Two terms help here, and they are different things.</p>
+<p><strong>Sharpness</strong> is about the forecasts alone: how concentrated they are, how far they move from vague middle values toward 0% or 100%. It can be measured without knowing any outcome.</p>
+<p><strong>Resolution</strong> needs the outcomes: it asks whether the events in different forecast groups actually happened at different rates, so that the forecasts separate what happened from what did not (Murphy, 1973).</p>
+<p><strong>Example 3, twenty events (invented), ten of which happen:</strong></p>
+<ul>
+<li>Forecaster C says 50% every time. In this set, half the events happened, so C’s single group matches its frequency. Brier score 0.25.</li>
+<li>Forecaster D says 80% for ten events, of which eight happen, and 20% for the other ten, of which two happen. Both groups match their frequencies, and the forecasts separate the events much better. Brier score 0.16.</li>
+<li>Forecaster E gives the same split as D but says 95% and 5%. E’s forecasts are sharper still, but the 95% group happened only 80% of the time, so E claims more certainty than the outcomes show. Brier score about 0.18, worse than D.</li>
+</ul>
+<p>Sharper is not better by itself. The useful aim is forecasts that are as sharp as possible while staying calibrated (Gneiting, Balabdaoui and Raftery, 2007). These invented sets are tiny; they illustrate the ideas and cannot rank real forecasters.</p>
+
+<h2>Can an outcome tell you which margin-removal method was right?</h2>
+<p>Not from one event. Methods for removing the overround, such as proportional, power or Shin, give different numbers for the same prices, and one result cannot show which number was right. Researchers compare such methods across many past events, under a named scoring rule, and their findings depend on the data, the measure and the period. The first article explains <a href="../more-than-100-percent/">how the methods work and why they disagree</a>. Nothing here recommends a method for any use.</p>
+
+<h2>What can a record of outcomes tell you, and what can it not?</h2>
+<p>It can tell you whether, across many comparable cases recorded in advance, stated probabilities matched observed frequencies; how a set of forecasts scored under a named rule; and whether higher stated probabilities corresponded to higher observed frequencies.</p>
+<p>It cannot tell you whether one ordinary probability was right, why a particular event went the way it did, or what will happen next.</p>
+<p>One event happens once. That is where a probability stops speaking, and it is why the home page <a href="../../">separates what was observed, what can be calculated and what stays uncertain</a>.</p>
+
+<h2>Check your understanding</h2>
+<p>A forecaster said 90% and the event did not happen.</p>
+<ol type="a">
+<li>What is the Brier score for that forecast, using (p − y)²?</li>
+<li>Was the forecast wrong? What would you need to judge the forecaster?</li>
+</ol>
+<details>
+<summary>Show the answer</summary>
+<ol type="a">
+<li>(0.9 − 0)² = 0.81.</li>
+<li>One result cannot settle it: a 90% forecast allows the event to fail about 1 time in 10. To judge the forecaster you would need many comparable forecasts, recorded before the outcomes, checked for calibration and scored with a named rule, keeping in mind that calibration alone is not the whole of quality. The case would be different only if the forecaster had said exactly 100%.</li>
+</ol>
+</details>
+
+<h2>Sources</h2>
+<ul class="sources">
+<li>Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. <cite>Monthly Weather Review</cite>, 78(1), 1–3. <a href="https://doi.org/10.1175/1520-0493%281950%29078%3C0001%3AVOFEIT%3E2.0.CO%3B2">https://doi.org/10.1175/1520-0493%281950%29078%3C0001%3AVOFEIT%3E2.0.CO%3B2</a></li>
+<li>Dawid, A. P. (1982). The well-calibrated Bayesian. <cite>Journal of the American Statistical Association</cite>, 77(379), 605–610. <a href="https://doi.org/10.1080/01621459.1982.10477856">https://doi.org/10.1080/01621459.1982.10477856</a></li>
+<li>Gneiting, T., Balabdaoui, F. and Raftery, A. E. (2007). Probabilistic forecasts, calibration and sharpness. <cite>Journal of the Royal Statistical Society Series B</cite>, 69(2), 243–268. <a href="https://doi.org/10.1111/j.1467-9868.2007.00587.x">https://doi.org/10.1111/j.1467-9868.2007.00587.x</a></li>
+<li>Gneiting, T. and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <cite>Journal of the American Statistical Association</cite>, 102(477), 359–378. <a href="https://doi.org/10.1198/016214506000001437">https://doi.org/10.1198/016214506000001437</a></li>
+<li>Murphy, A. H. (1973). A new vector partition of the probability score. <cite>Journal of Applied Meteorology</cite>, 12(4), 595–600. <a href="https://doi.org/10.1175/1520-0450%281973%29012%3C0595%3AANVPOT%3E2.0.CO%3B2">https://doi.org/10.1175/1520-0450%281973%29012%3C0595%3AANVPOT%3E2.0.CO%3B2</a></li>
+<li>Hájek, A. Interpretations of Probability. <cite>Stanford Encyclopedia of Philosophy</cite>. <a href="https://plato.stanford.edu/entries/probability-interpret/">https://plato.stanford.edu/entries/probability-interpret/</a></li>
+</ul>
+
+<h2>About this page</h2>
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice, and nothing here is a reason to place a bet. LadybugBets keeps no record of forecasts or outcomes and does not measure anyone’s calibration. Gambling involves financial risk; follow the laws and age limits where you live. All examples on this page are invented for teaching.</p>
+</article>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div>
+<p>LadybugBets explains prices. It does not take bets, hold money or give betting advice. Gambling involves financial risk; follow the law and age limits where you live.</p>
+<p>LadybugBets is owned and developed by Sohadot. Institutional and strategic inquiries: <a href="mailto:agent@sohadot.com">agent@sohadot.com</a></p>
+</div>
+<nav aria-label="Footer">
+<a href="../../probability/">Probability Lab</a>
+<a href="../../compare/">Compare</a>
+<a href="../more-than-100-percent/">Why more than 100%</a>
+<a href="./">One outcome and calibration</a>
+<a href="../../#limits">Limits</a>
+<a href="https://github.com/Sohadot/LadybugBets">Method and governance on GitHub</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

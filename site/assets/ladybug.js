@@ -214,3 +214,20 @@ export function renderPair(facts, revealed) {
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 490" role="img" aria-label="${escapeXml(`Ladybug with one record on each wing: ${spoken.join(', ')}`)}">${sprig()}${shell()}${head()}${marks}</svg>`;
 }
+
+// A set of yes-or-no events as spots: filled if it happened, open if it did not.
+// Spot size and position carry no meaning.
+const TALLY_SPOTS = [[46, -44], [104, -14], [46, 28], [108, 58], [54, 102]]
+  .flatMap(([x, y]) => [[-x, y], [x, y]]);
+
+/** events: up to ten booleans. */
+export function renderTally(events, title) {
+  const { navy, white } = COLORS;
+  const spots = events.map((happened, i) => {
+    const [x, y] = TALLY_SPOTS[i];
+    return happened
+      ? `<circle cx="${x}" cy="${y}" r="27" fill="${navy}"/>`
+      : `<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${white}" stroke-width="4"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 490" role="img" aria-label="${escapeXml(title)}">${sprig()}${shell()}${head()}${spots}</svg>`;
+}
