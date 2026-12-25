@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bookSum, impliedProbability, normalizePower, normalizeProportional } from '../../site/assets/odds.js';
-import { renderLadybug, renderTally } from '../../site/assets/ladybug.js';
+import { renderKnowledge, renderLadybug, renderTally } from '../../site/assets/ladybug.js';
 
 const read = (name) => readFileSync(new URL(`../../site/learn/${name}/index.html`, import.meta.url), 'utf8');
 const plain = (html) => html.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
 const page = read('more-than-100-percent');
 const text = plain(page);
 const calibration = read('one-outcome-and-calibration');
+const knowing = read('aleatory-vs-epistemic-uncertainty');
 const percent = (p) => `${(p * 100).toFixed(2)}%`;
 const implied = (...prices) => prices.map(impliedProbability);
 
@@ -80,6 +81,34 @@ test('the ten-event drawing is current and shows seven of ten', () => {
   assert.ok(calibration.includes(renderTally(events, 'Ladybug with ten spots, one per event: seven filled for the events that happened, three open for those that did not')));
 });
 
+test('the packet example matches the calculation', () => {
+  const copy = plain(knowing);
+  const whole = (p) => `${Math.round(p * 100)}%`;
+  const packets = [{ weight: 0.5, green: 0.3 }, { weight: 0.5, green: 0.7 }];
+  const predict = (list) => list.reduce((sum, { weight, green }) => sum + weight * green, 0);
+  const before = predict(packets);
+  const after = packets.map(({ weight, green }) => ({ weight: (weight * green) / before, green }));
+  assert.ok(copy.includes(`0.5 × 30% + 0.5 × 70% = ${whole(before)}`));
+  assert.ok(copy.includes(`0.5 × 0.7 ÷ 0.5 = ${whole(after[1].weight)}, and the 3-green packet falls to ${whole(after[0].weight)}`));
+  assert.ok(copy.includes(`0.7 × 70% + 0.3 × 30% = ${whole(predict(after))}`));
+  const rows = [...knowing.matchAll(/<tr><th scope="row">.*?<\/th>(.*?)<\/tr>/g)]
+    .map((row) => [...row[1].matchAll(/>([^<]+)<\/td>/g)].map((cell) => cell[1]));
+  const known = predict([{ weight: 1, green: 0.5 }]);
+  assert.deepEqual(rows, [[whole(known), whole(before)], ['Its exact contents', 'Two possibilities, 50% each'],
+    ['Not applicable', whole(after[1].weight)], [whole(known), whole(predict(after))]]);
+});
+
+test('the three knowledge panels are current and carry no numbers', () => {
+  const panels = [...knowing.matchAll(/<svg.*?<\/svg>/gs)].map(([svg]) => svg);
+  const states = ['known', 'unknown', 'improved'];
+  assert.equal(panels.length, states.length);
+  panels.forEach((svg, i) => {
+    assert.equal(svg, renderKnowledge(states[i], svg.match(/aria-label="([^"]+)"/)[1]));
+    assert.deepEqual([...svg.matchAll(/<text[^>]*>([^<]+)</g)].map((label) => label[1]), ['Composition', 'Next draw']);
+  });
+  assert.match(plain(knowing), /it does not mean a failed outcome/);
+});
+
 test('no drafting notes reached the public copy', () => {
-  for (const copy of [text, plain(calibration)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
+  for (const copy of [text, plain(calibration), plain(knowing)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
 });
