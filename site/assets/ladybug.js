@@ -104,13 +104,17 @@ function sprig() {
   return `<path d="${arc(0.395, 0.583, radius)}" fill="none" stroke="${moss}" stroke-width="3" stroke-linecap="round"/><g fill="${moss}">${leaves}</g>`;
 }
 
-function shell() {
-  const { navy, red, white } = COLORS;
+function limbs() {
+  const { navy, red } = COLORS;
   return `<g fill="none" stroke="${navy}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${
     mirrored('M134 -82C160 -84 178 -98 190 -128')}${mirrored('M160 26C188 20 206 32 214 62')}${mirrored('M122 122C150 130 164 148 160 180')}</g>` +
     `<g fill="none" stroke="${navy}" stroke-width="5" stroke-linecap="round">${mirrored('M17 -200C20 -218 32 -229 50 -230')}</g>` +
-    `<g fill="${red}"><circle cx="54" cy="-230" r="7.5"/><circle cx="-54" cy="-230" r="7.5"/></g>` +
-    `<circle cx="${SHELL.x}" cy="${SHELL.y}" r="${SHELL.r}" fill="${red}"/>` +
+    `<g fill="${red}"><circle cx="54" cy="-230" r="7.5"/><circle cx="-54" cy="-230" r="7.5"/></g>`;
+}
+
+function shell() {
+  const { red, white } = COLORS;
+  return `${limbs()}<circle cx="${SHELL.x}" cy="${SHELL.y}" r="${SHELL.r}" fill="${red}"/>` +
     `<circle cx="${SHELL.x}" cy="${SHELL.y}" r="${SHELL.r - 9}" fill="none" stroke="${white}" stroke-width="2" opacity=".45"/>` +
     `<path d="M0 -96L-6 187L6 187Z" fill="${white}"/>`;
 }
@@ -230,4 +234,27 @@ export function renderTally(events, title) {
       : `<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${white}" stroke-width="4"/>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 490" role="img" aria-label="${escapeXml(title)}">${sprig()}${shell()}${head()}${spots}</svg>`;
+}
+
+// Two things that may not be known, as two spots on an opened ladybug. Conceptual:
+// rings mean the composition is not fully known and carry no numerical size, a
+// dashed outline means not yet drawn, and spot size and wing carry no meaning.
+const RINGS = { known: [], unknown: [42, 53, 64, 75], improved: [40, 48] };
+
+/** composition: 'known', 'unknown' or 'improved'. The next draw is always still to come. */
+export function renderKnowledge(composition, title) {
+  const { navy, red, white } = COLORS;
+  const wing = (side, marks) => {
+    const id = `wing-${composition}-${side < 0 ? 'left' : 'right'}`;
+    const half = (r) => `M0 ${SHELL.y - r}A${r} ${r} 0 0 ${side < 0 ? 0 : 1} 0 ${SHELL.y + r}Z`;
+    return `<g transform="rotate(${side * -12} 0 -110)"><clipPath id="${id}"><path d="${half(SHELL.r)}"/></clipPath>` +
+      `<path d="${half(SHELL.r)}" fill="${red}"/><g clip-path="url(#${id})">${marks}</g></g>`;
+  };
+  const rings = RINGS[composition].map((r) => `<circle cx="-80" cy="34" r="${r}" fill="none" stroke="${white}" stroke-width="3.5"/>`).join('');
+  const known = `${rings}<circle cx="-80" cy="34" r="30" fill="${navy}"/>`;
+  const next = `<circle cx="80" cy="34" r="29" fill="none" stroke="${white}" stroke-width="5" stroke-dasharray="11 9.2"/>`;
+  const label = (x, text) => `<path d="M${x} 42L${x} 232" stroke="${navy}" stroke-width="2.5"/>` +
+    `<text x="${x}" y="268" text-anchor="middle" fill="${navy}" font-family="'Hanken Grotesk', sans-serif" font-size="35" font-weight="600">${text}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -244 480 530" role="img" aria-label="${escapeXml(title)}">${limbs()}` +
+    `<ellipse cx="0" cy="30" rx="62" ry="140" fill="${navy}"/>${wing(-1, known)}${wing(1, next)}${head()}${label(-108, 'Composition')}${label(108, 'Next draw')}</svg>`;
 }
