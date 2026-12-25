@@ -76,6 +76,7 @@ test('the Brier scores in the calibration article match the calculation', () => 
 test('the ten-event drawing is current and shows seven of ten', () => {
   const events = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0].map(Boolean);
   assert.equal(events.filter(Boolean).length, 7);
+  assert.ok(plain(calibration).includes('One open spot alone does not contradict a 70% forecast; across all ten spots, seven events happened.'));
   assert.ok(calibration.includes(renderTally(events, 'Ladybug with ten spots, one per event: seven filled for the events that happened, three open for those that did not')));
 });
 
