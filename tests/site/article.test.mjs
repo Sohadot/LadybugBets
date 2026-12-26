@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bookSum, impliedProbability, normalizePower, normalizeProportional } from '../../site/assets/odds.js';
-import { renderBeliefs, renderKnowledge, renderLadybug, renderTally } from '../../site/assets/ladybug.js';
+import { bookSum, formatPercent, impliedProbability, normalizePower, normalizeProportional, parsePrice, toAmerican, toFractional } from '../../site/assets/odds.js';
+import { renderBeliefs, renderKnowledge, renderLadybug, renderNotations, renderTally } from '../../site/assets/ladybug.js';
 
 const read = (name) => readFileSync(new URL(`../../site/learn/${name}/index.html`, import.meta.url), 'utf8');
 const plain = (html) => html.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
@@ -12,6 +12,7 @@ const text = plain(page);
 const calibration = read('one-outcome-and-calibration');
 const knowing = read('aleatory-vs-epistemic-uncertainty');
 const poll = read('price-is-not-a-poll');
+const notations = read('decimal-fractional-american-odds');
 const percent = (p) => `${(p * 100).toFixed(2)}%`;
 const implied = (...prices) => prices.map(impliedProbability);
 
@@ -150,6 +151,51 @@ test('the belief drawing is current and matches the baseline', () => {
   assert.deepEqual(labels, ['0%', '100%', '10%', '20%', '80%', '90%', 'Middle belief', '30%', 'Toy price', '40%', 'Average', '46%']);
 });
 
+const decimalOf = (quote) => parsePrice(quote).decimal;
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+
+test('the notation tables match the calculation', () => {
+  const [settled, formulas] = [...notations.matchAll(/<tbody>(.*?)<\/tbody>/gs)]
+    .map(([, table]) => table.trim().split('\n').map((row) => [...row.matchAll(/>([^<]+)<\/t[hd]>/g)].map((cell) => cell[1])));
+  assert.equal(settled.length, 2);
+  for (const [decimal, fractional, american, total, profit] of settled) {
+    near(decimalOf(fractional), decimalOf(decimal));
+    near(decimalOf(american), decimalOf(decimal));
+    near(Number(total), 10 * decimalOf(decimal));
+    near(Number(profit), Number(total) - 10);
+  }
+  assert.deepEqual(formulas.map((row) => row[2]), ['1 / 2.50 = 40%', '2 / (3 + 2) = 40%', '100 / 250 = 40%', '200 / 300 = 66.7%']);
+  ['2.50', '3/2', '+150'].forEach((quote) => near(impliedProbability(decimalOf(quote)), 0.4));
+  assert.equal(formatPercent(impliedProbability(decimalOf('−200'))), '66.7%');
+});
+
+test('the exact and close conversions match the calculation and the Lab', () => {
+  const copy = plain(notations);
+  const same = [['2.10', '11/10', '+110'], ['−300', '1/3', '4/3 as decimal'], ['−110', '10/11'], ['2.00', '1/1', '+100', '−100'], ['3.50', '5/2'], ['5.00', '4/1'], ['1.25', '1/4']];
+  same.forEach(([first, ...rest]) => rest.forEach((quote) =>
+    near(quote === '4/3 as decimal' ? 4 / 3 : decimalOf(quote), decimalOf(first))));
+  const shown = (quote, digits) => `${(100 * impliedProbability(decimalOf(quote))).toFixed(digits)}%`;
+  assert.deepEqual([shown('1.33', 2), shown('−110', 3), shown('1.91', 3)], ['75.19%', '52.381%', '52.356%']);
+  ['75.19%', '52.381%', '52.356%', '47.619…%', '0.025 percentage points'].forEach((figure) => assert.ok(copy.includes(figure), figure));
+  assert.equal((100 * (impliedProbability(decimalOf('−110')) - impliedProbability(1.91))).toFixed(3), '0.025');
+  assert.deepEqual(toAmerican(1.33), { text: '−303', exact: false });
+  assert.deepEqual(['−300', '1.33', '−110', '1.91'].map((quote) => formatPercent(impliedProbability(decimalOf(quote)))), ['75.0%', '75.2%', '52.4%', '52.4%']);
+  assert.equal(toFractional(decimalOf('−300')).text, '1/3');
+});
+
+test('the one-quote drawing is current', () => {
+  const [svg] = notations.match(/<svg.*?<\/svg>/s);
+  assert.equal(svg, renderNotations(['2.50', '3/2', '+150'], 0.4, svg.match(/aria-label="([^"]+)"/)[1]));
+  assert.deepEqual([...svg.matchAll(/<text[^>]*>([^<]+)</g)].map((label) => label[1]), ['2.50', '3/2', '+150', '40%']);
+  assert.doesNotMatch(svg, /ring-over/);
+});
+
+test('the Lab and the notation article state break-even in the same words', () => {
+  const lab = readFileSync(new URL('../../site/probability/index.html', import.meta.url), 'utf8');
+  const [sentence] = plain(notations).match(/At a fixed price, implied probability is also the break-even rate:[^.]+\./);
+  assert.ok(plain(lab).includes(sentence));
+});
+
 test('no drafting notes reached the public copy', () => {
-  for (const copy of [text, plain(calibration), plain(knowing), plain(poll)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
+  for (const copy of [text, plain(calibration), plain(knowing), plain(poll), plain(notations)]) assert.doesNotMatch(copy, /draft|private|Duet|\bGM\b|\bDot\b|not published/i);
 });

@@ -19,7 +19,8 @@ PAGES = {"index.html": "/", "probability/index.html": "/probability/",
          "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/",
          "learn/one-outcome-and-calibration/index.html": "/learn/one-outcome-and-calibration/",
          "learn/aleatory-vs-epistemic-uncertainty/index.html": "/learn/aleatory-vs-epistemic-uncertainty/",
-         "learn/price-is-not-a-poll/index.html": "/learn/price-is-not-a-poll/"}
+         "learn/price-is-not-a-poll/index.html": "/learn/price-is-not-a-poll/",
+         "learn/decimal-fractional-american-odds/index.html": "/learn/decimal-fractional-american-odds/"}
 NOT_FOUND = "404.html"
 SOCIAL_CARD = "/assets/brand/social-card-v2.png"
 

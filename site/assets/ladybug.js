@@ -300,3 +300,19 @@ export function renderBeliefs(beliefs, marks, title) {
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-335 -385 670 620" role="img" aria-label="${escapeXml(title)}">${scale}${shell()}${head()}${spots}${labels}</svg>`;
 }
+
+// One quote, so one spot, with the same price written inside it in each notation.
+// Encoding as in renderLadybug: spot area against the 100% reference spot, and
+// one full turn of the ring = 100%. The rest of the ring is not another outcome.
+export function renderNotations(notations, probability, title) {
+  const { navy, white } = COLORS;
+  const [spot] = layoutSpots([probability]);
+  const [x, y] = at(spot.mid, RING - 5);
+  const [lx, ly] = at(spot.mid, RING + 46);
+  const text = (tx, ty, words, size, fill) =>
+    `<text x="${n(tx)}" y="${n(ty)}" text-anchor="middle" fill="${fill}" font-family="'Hanken Grotesk', sans-serif" font-size="${size}" font-weight="700">${escapeXml(words)}</text>`;
+  const written = notations.map((words, i) => text(spot.x, spot.y + 10 + (i - (notations.length - 1) / 2) * 32, words, 27, white)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-335 -300 670 600" role="img" aria-label="${escapeXml(title)}">${ring([probability])}${sprig()}${shell()}` +
+    `<path d="M${n(spot.x)} ${n(spot.y)}L${n(x)} ${n(y)}" stroke="${navy}" stroke-width="1.5" opacity=".55"/>${head()}` +
+    `<circle cx="${n(spot.x)}" cy="${n(spot.y)}" r="${n(spot.r)}" fill="${navy}"/>${written}${text(lx, ly + 10, `${Math.round(probability * 100)}%`, 30, navy)}</svg>`;
+}
