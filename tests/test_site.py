@@ -121,7 +121,12 @@ class SiteTests(unittest.TestCase):
         self.assertEqual({f"learn/{slug}/index.html" for slug in order},
                          {path for path in PAGES if path.count("/") == 2})
         data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)[1])
+        self.assertEqual((data["@context"], data["@type"]), ("https://schema.org", "CollectionPage"))
+        self.assertEqual(data["publisher"]["@type"], "Organization")
+        self.assertEqual(data["mainEntity"]["@type"], "ItemList")
         listed = data["mainEntity"]["itemListElement"]
+        self.assertEqual([(item["@type"], item["position"]) for item in listed],
+                         [("ListItem", n) for n in range(1, 6)])
         for (slug, title), item in zip(links, listed, strict=True):
             self.assertIn(f"<h1>{title}</h1>", self.pages[f"learn/{slug}/index.html"].source)
             self.assertEqual((item["name"], item["url"]), (title, f"{ORIGIN}/learn/{slug}/"))
@@ -164,6 +169,14 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(alt, self.pages["index.html"].meta("og:image:alt"), path)
             for text in ("LadybugBets.com", "Spot the Edge.", "Uncertainty is inevitable.", "Understanding is not."):
                 self.assertIn(text, alt[0])
+
+    def test_structured_data_uses_json_ld_keywords(self):
+        for path in PAGES:
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.pages[path].source, re.S):
+                data = json.loads(block)
+                self.assertEqual(data["@context"], "https://schema.org", path)
+                self.assertIn("@type", data, path)
+                self.assertNotRegex(block, r'"(context|type)":', path)
 
     def test_structured_data_uses_the_social_card(self):
         for path in PAGES:
