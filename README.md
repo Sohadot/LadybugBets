@@ -99,7 +99,7 @@ python3 -m unittest discover -s tests -p "test_*.py"  # contracts and site
 node --test tests/site/*.test.mjs                     # Lab, lesson, article and drawing
 ```
 
-`site/learn/` holds explanatory articles. `site/404.html` is the page for unknown
+`site/learn/` holds explanatory articles and the page that lists them in reading order. `site/404.html` is the page for unknown
 addresses.
 
 `site/compare/` is a lesson built on invented records. It explains when two prices

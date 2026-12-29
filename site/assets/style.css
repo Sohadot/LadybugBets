@@ -189,6 +189,13 @@ summary h3 { display: inline; }
 .article tbody td:last-child { font-weight: 400; color: inherit; }
 .article details { margin-top: 1.1rem; border-top: 1px solid var(--line); }
 .article details ol { margin-block: 0 1.25rem; }
+.article .terms { margin-top: 1.5rem; }
+.article .terms div { grid-template-columns: 11rem 1fr; }
+.article .lessons { margin-top: 1.75rem; padding: 0; list-style: none; counter-reset: lesson; }
+.article .lessons li { position: relative; margin: 0; padding: 1.5rem 0 1.5rem 4rem; border-top: 1px solid var(--line); counter-increment: lesson; }
+.article .lessons h3::before { content: counter(lesson); position: absolute; left: 0; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-top: -.25rem; border-radius: 50%; background: var(--navy); color: #fff; font-size: 1.0625rem; }
+.article .lessons p { margin-top: .5rem; }
+.article .lessons .bridge { margin: 0 0 1.5rem -4rem; font: 400 1.375rem/1.35 var(--serif); color: var(--navy); }
 .sources a { overflow-wrap: anywhere; }
 .places { margin-top: 1.5rem; padding-left: 1.4rem; font-size: 1.125rem; }
 .places li { padding-block: .35rem; }
@@ -201,6 +208,7 @@ summary h3 { display: inline; }
 @media (max-width: 600px) {
   .site-header nav { gap: 0 1rem; font-size: .9688rem; }
   .fields div { grid-template-columns: 5.5rem 1fr; }
+  .article .terms div { grid-template-columns: 1fr; gap: .25rem; }
   table:not(.records) thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   table:not(.records) tbody tr { display: block; padding-block: .9rem; border-bottom: 1px solid var(--line); }
   table:not(.records) :is(tbody th, tbody td) { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border: 0; }

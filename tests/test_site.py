@@ -16,6 +16,7 @@ SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 ORIGIN = "https://ladybugbets.com"
 PAGES = {"index.html": "/", "probability/index.html": "/probability/",
          "compare/index.html": "/compare/",
+         "learn/index.html": "/learn/",
          "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/",
          "learn/one-outcome-and-calibration/index.html": "/learn/one-outcome-and-calibration/",
          "learn/aleatory-vs-epistemic-uncertainty/index.html": "/learn/aleatory-vs-epistemic-uncertainty/",
@@ -103,6 +104,27 @@ class SiteTests(unittest.TestCase):
             for target in re.findall(r'href="([^"#:]+)[#"]', main):
                 linked.add(os.path.normpath(os.path.join("/", os.path.dirname(path), target)))
         self.assertEqual(linked, {os.path.normpath(route) for route in PAGES.values()})
+
+    def test_every_page_has_the_same_main_navigation(self):
+        for path, page in self.pages.items():
+            nav = re.search(r'<nav aria-label="Main">(.*?)</nav>', page.source, re.S)[1]
+            self.assertEqual(re.findall(r">([^<]+)</a>", nav),
+                             ["The Spot", "Probability Lab", "Compare", "Learn", "Limits"], path)
+
+    def test_learn_lists_every_lesson_in_reading_order(self):
+        source = self.pages["learn/index.html"].source
+        order = ["decimal-fractional-american-odds", "more-than-100-percent", "price-is-not-a-poll",
+                 "aleatory-vs-epistemic-uncertainty", "one-outcome-and-calibration"]
+        lessons = re.search(r'<ol class="lessons" role="list">(.*?)</ol>', source, re.S)[1]
+        links = re.findall(r'<a href="([^"]+)/">(.*?)</a>', lessons)
+        self.assertEqual([slug for slug, _ in links], order)
+        self.assertEqual({f"learn/{slug}/index.html" for slug in order},
+                         {path for path in PAGES if path.count("/") == 2})
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)[1])
+        listed = data["mainEntity"]["itemListElement"]
+        for (slug, title), item in zip(links, listed, strict=True):
+            self.assertIn(f"<h1>{title}</h1>", self.pages[f"learn/{slug}/index.html"].source)
+            self.assertEqual((item["name"], item["url"]), (title, f"{ORIGIN}/learn/{slug}/"))
 
     def test_every_html_file_is_known(self):
         found = {os.path.relpath(os.path.join(d, n), SITE)
