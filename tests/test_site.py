@@ -16,6 +16,7 @@ SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 ORIGIN = "https://ladybugbets.com"
 PAGES = {"index.html": "/", "probability/index.html": "/probability/",
          "compare/index.html": "/compare/",
+         "learn/index.html": "/learn/",
          "learn/more-than-100-percent/index.html": "/learn/more-than-100-percent/",
          "learn/one-outcome-and-calibration/index.html": "/learn/one-outcome-and-calibration/",
          "learn/aleatory-vs-epistemic-uncertainty/index.html": "/learn/aleatory-vs-epistemic-uncertainty/",
@@ -104,6 +105,32 @@ class SiteTests(unittest.TestCase):
                 linked.add(os.path.normpath(os.path.join("/", os.path.dirname(path), target)))
         self.assertEqual(linked, {os.path.normpath(route) for route in PAGES.values()})
 
+    def test_every_page_has_the_same_main_navigation(self):
+        for path, page in self.pages.items():
+            nav = re.search(r'<nav aria-label="Main">(.*?)</nav>', page.source, re.S)[1]
+            self.assertEqual(re.findall(r">([^<]+)</a>", nav),
+                             ["The Spot", "Probability Lab", "Compare", "Learn", "Limits"], path)
+
+    def test_learn_lists_every_lesson_in_reading_order(self):
+        source = self.pages["learn/index.html"].source
+        order = ["decimal-fractional-american-odds", "more-than-100-percent", "price-is-not-a-poll",
+                 "aleatory-vs-epistemic-uncertainty", "one-outcome-and-calibration"]
+        lessons = re.search(r'<ol class="lessons" role="list">(.*?)</ol>', source, re.S)[1]
+        links = re.findall(r'<a href="([^"]+)/">(.*?)</a>', lessons)
+        self.assertEqual([slug for slug, _ in links], order)
+        self.assertEqual({f"learn/{slug}/index.html" for slug in order},
+                         {path for path in PAGES if path.count("/") == 2})
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)[1])
+        self.assertEqual((data["@context"], data["@type"]), ("https://schema.org", "CollectionPage"))
+        self.assertEqual(data["publisher"]["@type"], "Organization")
+        self.assertEqual(data["mainEntity"]["@type"], "ItemList")
+        listed = data["mainEntity"]["itemListElement"]
+        self.assertEqual([(item["@type"], item["position"]) for item in listed],
+                         [("ListItem", n) for n in range(1, 6)])
+        for (slug, title), item in zip(links, listed, strict=True):
+            self.assertIn(f"<h1>{title}</h1>", self.pages[f"learn/{slug}/index.html"].source)
+            self.assertEqual((item["name"], item["url"]), (title, f"{ORIGIN}/learn/{slug}/"))
+
     def test_every_html_file_is_known(self):
         found = {os.path.relpath(os.path.join(d, n), SITE)
                  for d, _, names in os.walk(SITE) for n in names if n.endswith(".html")}
@@ -142,6 +169,14 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(alt, self.pages["index.html"].meta("og:image:alt"), path)
             for text in ("LadybugBets.com", "Spot the Edge.", "Uncertainty is inevitable.", "Understanding is not."):
                 self.assertIn(text, alt[0])
+
+    def test_structured_data_uses_json_ld_keywords(self):
+        for path in PAGES:
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.pages[path].source, re.S):
+                data = json.loads(block)
+                self.assertEqual(data["@context"], "https://schema.org", path)
+                self.assertIn("@type", data, path)
+                self.assertNotRegex(block, r'"(context|type)":', path)
 
     def test_structured_data_uses_the_social_card(self):
         for path in PAGES:
